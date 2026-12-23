@@ -17,30 +17,24 @@ A card game for two to six players on one computer, built with Java and JavaFX. 
 
 ## How to play
 
-Players take turns. Each turn gives you 3 action points (AP). Press End turn to stop early.
+This is the quick version. The [Rulebook](RULEBOOK.md) has the detailed rules, advice and unclear cases.
+
+**Win** by defeating 3 objectives, or by finishing a party with all six classes: your leader and 5 Heroes.
+
+**On your turn**, spend 3 action points (AP):
 
 | Action | Cost |
 |---|---|
 | Draw a card | 1 AP |
 | Play a Hero, Item or Magic card | 1 AP |
-| Use a Hero's ability (once per turn each) | 1 AP |
-| Try to defeat an objective | 2 AP |
+| Use a Hero's ability | 1 AP |
+| Attack an objective | 2 AP |
 | Discard your hand and draw 5 new cards | 3 AP |
 
-**You win** by defeating 3 objectives, or by having 5 Heroes of different classes that also differ from your leader's class.
-
-- **Rolls** use two dice. The badge on a Hero, such as `8+`, is the roll its ability needs.
-- **Modifier cards** raise or lower any roll, including other players' rolls. The whole table is asked once per roll, and players hold a button to look at their own cards.
-- **Challenge cards** can stop another player from playing a Hero. Both players roll, and the challenger wins ties.
-- **Hands are hidden.** The active player sits at the bottom of the table, and the game asks you to pass the screen between turns.
-
-Each class has its own symbol: dagger (Assassin), axe (Fighter), hat (Mage), crosshair (Marksman), heart (Support) and shield (Tank). A symbol on an objective shows the class you need. The objectives each player has defeated appear under their leader.
-
-Click any card to read it and use it. Faded cards cannot be played right now, and opening one explains why. Objectives you can attempt have a green border. When a card needs a target, click the Hero on the board.
-
-At the start of each turn, the game shows what that player missed. Press H for a quick guide, which also opens the full rulebook. Press Esc for the menu.
-
-The game has 18 Heroes, 6 leaders, 8 objectives and a 107-card deck.
+- **Click a card** to see what it does and use it. Faded cards can't be played right now.
+- **Roll two dice** and reach the number in the card's corner, such as `8+`. Anyone may change a roll with a Modifier card.
+- **Watch out:** other players can challenge the Heroes you play.
+- **Pass the screen** when your turn ends. Hands stay hidden from the other players.
 
 ![Choosing a Hero on the board](screenshots/target.png)
 

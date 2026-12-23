@@ -21,9 +21,9 @@ public final class Rulebook {
     private static final double TEXT_WIDTH = 590;
 
     /** One rule: a short name and its explanation. */
-    private record Rule(String name, String text) { }
+    record Rule(String name, String text) { }
 
-    private static final Map<String, List<Rule>> CHAPTERS = new LinkedHashMap<>();
+    static final Map<String, List<Rule>> CHAPTERS = new LinkedHashMap<>();
 
     static {
         CHAPTERS.put("Winning", List.of(
