@@ -78,13 +78,12 @@ The dice, click and hover sounds come from the course version. All other effects
 
 ## Credits
 
-This started as a team project of four for the Programming Methodology course at Chulalongkorn University (CEDT), finished in March 2026. [@stickmantkd](https://github.com/stickmantkd) worked mainly on the turn engine, dice and modifier rules, and parts of the interface.
+- **League of Legends** characters, names and artwork belong to Riot Games.
+- **Here to Slay**, the board game the rules are based on, belongs to Unstable Games.
 
-After the course, @stickmantkd fixed gameplay bugs, separated the rules from the interface, redesigned the interface, added sound and wrote the tests, using Claude Code.
+This is an unofficial student project. It is not endorsed by Riot Games or Unstable Games, and it is not for commercial use.
 
-- Some of the course version was written with help from Google Gemini.
-- The rules are based on *Here to Slay* by Unstable Games.
-- League of Legends characters and artwork belong to Riot Games. This is an unofficial student project, not endorsed by Riot Games or Unstable Games, and it is not for commercial use.
+The game started as a team project for the Programming Methodology course at Chulalongkorn University (CEDT), finished in March 2026. Parts of the code were written with help from Google Gemini and Claude Code.
 
 ## Patch notes
 
