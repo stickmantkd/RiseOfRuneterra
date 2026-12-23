@@ -324,12 +324,16 @@ public final class Dialogs {
             fast.setSelected(Settings.fastRolls());
             fast.selectedProperty().addListener((o, was, now) -> Settings.setFastRolls(now));
 
+            CheckBox large = new CheckBox("Large text");
+            large.setSelected(Settings.largeText());
+            large.selectedProperty().addListener((o, was, now) -> Settings.setLargeText(now));
+
             Slider effects = slider(Settings.effects(), Settings::setEffects);
             // Play a sample when the slider is let go.
             effects.setOnMouseReleased(e -> SoundManager.play(Sound.EQUIP));
             VBox rows = new VBox(14,
                     styled(new Label("Sound effects"), "fact-name"), effects,
-                    styled(new Label("Music"), "fact-name"), slider(Settings.music(), Settings::setMusic), mute, fast);
+                    styled(new Label("Music"), "fact-name"), slider(Settings.music(), Settings::setMusic), mute, fast, large);
             return panel("Settings", null, rows, button("Close", "primary", () -> close.accept(true)));
         });
     }

@@ -37,6 +37,7 @@ public class GameUI extends Application {
     private static final StackPane screen = new StackPane();
     private static List<String> playerNames = List.of();
     private static Stage stage;
+    private static StackPane root;
 
     public static void main(String[] args) {
         launch(args);
@@ -53,7 +54,7 @@ public class GameUI extends Application {
         game.setMaxSize(WIDTH, HEIGHT);
         Overlay.attach(overlays, screen);
 
-        StackPane root = new StackPane(new Group(game));
+        root = new StackPane(new Group(game));
         root.getStyleClass().add("window");
         Scene scene = new Scene(root, WIDTH, HEIGHT, Color.web("#120800"));
         scene.getStylesheets().add(GameUI.class.getResource("/gui/theme.css").toExternalForm());
@@ -63,6 +64,8 @@ public class GameUI extends Application {
             game.setScaleX(scale);
             game.setScaleY(scale);
         });
+
+        applyTextSize();
 
         stage.setTitle("Rise of Runeterra");
         stage.setMinWidth(1024);
@@ -75,6 +78,13 @@ public class GameUI extends Application {
         stage.show();
         SoundManager.load();
         SoundManager.startMusic();
+    }
+
+    /** Switches between normal and large text. */
+    static void applyTextSize() {
+        if (root == null) return;
+        root.getStyleClass().remove("large-text");
+        if (Settings.largeText()) root.getStyleClass().add("large-text");
     }
 
     private static void preloadArtwork() {

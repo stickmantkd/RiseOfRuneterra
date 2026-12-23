@@ -14,6 +14,8 @@ public final class Settings {
     private static boolean muted = STORE != null && STORE.getBoolean("muted", false);
     private static boolean fastRolls = STORE == null || STORE.getBoolean("fastRolls", false);
 
+    private static boolean largeText = STORE != null && STORE.getBoolean("largeText", false);
+
     private Settings() {}
 
     public static double effectsVolume() { return muted ? 0 : effects; }
@@ -24,6 +26,15 @@ public final class Settings {
 
     /** Skips dice and card animations. */
     public static boolean fastRolls() { return fastRolls; }
+
+    /** Makes text larger than the normal 14 px minimum. */
+    public static boolean largeText() { return largeText; }
+
+    public static void setLargeText(boolean value) {
+        largeText = value;
+        if (STORE != null) STORE.putBoolean("largeText", value);
+        GameUI.applyTextSize();
+    }
 
     public static void setEffects(double value) {
         effects = value;

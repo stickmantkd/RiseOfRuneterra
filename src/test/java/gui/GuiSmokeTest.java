@@ -53,6 +53,8 @@ class GuiSmokeTest {
 
         Scene scene = waitForScene();
         Settings.setFastRolls(random.nextBoolean()); // test with and without animations
+        boolean large = random.nextBoolean();
+        Platform.runLater(() -> Settings.setLargeText(large));
         long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(SECONDS);
         while (System.nanoTime() < end && errors.isEmpty()) {
             Platform.runLater(() -> press(scene, false));
