@@ -74,7 +74,6 @@ public class GameEngine {
         // Refresh GUI board
         ui().refresh();
 
-        ui().showStatus("A new game begins.");
     }
 
     // ==========================================
@@ -154,7 +153,6 @@ public class GameEngine {
             }
         }
 
-        ui().showStatus(next.getName() + "'s turn.");
         ui().onEvent(GameEvent.TURN_STARTED);
         ui().refresh();
     }
@@ -178,7 +176,7 @@ public class GameEngine {
         player.drawRandomCard();
         player.decreaseActionPoint(1);
 
-        ui().showStatus(player.getName() + " drew a card.");
+        ui().showDetail(player.getName() + " drew a card.");
         ui().refresh();
     }
 
@@ -246,7 +244,6 @@ public class GameEngine {
         }
 
         player.decreaseActionPoint(1);
-        ui().showStatus(player.getName() + " used " + hero.getName() + "'s ability!");
         ui().refresh();
     }
 
@@ -272,7 +269,6 @@ public class GameEngine {
 
         player.decreaseActionPoint(2);
 
-        ui().showStatus(player.getName() + " attempted objective: " + objective.getName());
         ui().refresh();
     }
 }

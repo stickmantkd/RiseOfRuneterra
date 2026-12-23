@@ -2,12 +2,14 @@ package gui.board;
 
 import gui.GameUI;
 import gui.Icons;
+import gui.RichText;
 import gui.Settings;
 import gui.SoundManager;
 import gui.dialog.Dialogs;
 import nongui.baseentity.Player;
 import nongui.gamelogic.GameEngine;
-import javafx.collections.ListChangeListener;
+import javafx.beans.InvalidationListener;
+import javafx.beans.WeakInvalidationListener;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
@@ -18,6 +20,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+import javafx.scene.text.TextFlow;
 
 /** The left column: whose turn it is, the actions, the piles and the game log. */
 final class Sidebar extends VBox {
@@ -27,6 +30,8 @@ final class Sidebar extends VBox {
     private final Label playerName = new Label();
     private final HBox points = new HBox(6);
     private final Label pointsText = new Label();
+    /** Kept here because the log only holds a weak link to it. */
+    private InvalidationListener logListener;
     private final Button draw, play, ability, objective, deck, discard, objectives, mute;
 
     Sidebar() {
@@ -94,14 +99,19 @@ final class Sidebar extends VBox {
         lines.getStyleClass().add("log");
         Runnable fill = () -> {
             lines.getChildren().clear();
-            for (String message : GameLog.MESSAGES) {
-                Label line = new Label(message);
-                line.setWrapText(true);
-                line.setMinHeight(Region.USE_PREF_SIZE);
-                lines.getChildren().add(line);
+            for (GameLog.TurnLog turn : GameLog.TURNS) {
+                Label header = new Label(turn.player().getName() + "'s turn");
+                header.getStyleClass().add("log-turn");
+                lines.getChildren().add(header);
+                for (GameLog.Line line : turn.lines()) {
+                    TextFlow text = RichText.names(line.text(), WIDTH - 56);
+                    if (line.detail()) text.getStyleClass().add("log-detail");
+                    lines.getChildren().add(text);
+                }
             }
         };
-        GameLog.MESSAGES.addListener((ListChangeListener<String>) c -> fill.run());
+        logListener = o -> fill.run();
+        GameLog.VERSION.addListener(new WeakInvalidationListener(logListener));
         fill.run();
         ScrollPane scroll = new ScrollPane(lines);
         scroll.setFitToWidth(true);

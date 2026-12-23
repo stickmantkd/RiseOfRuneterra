@@ -87,6 +87,9 @@ public interface GameInteraction {
 
     void showStatus(String message);
 
+    /** Reports a small event that only matters in the full log. */
+    default void showDetail(String message) { showStatus(message); }
+
     /** Reports a game event, for sounds and animations. */
     default void onEvent(GameEvent event) { }
 

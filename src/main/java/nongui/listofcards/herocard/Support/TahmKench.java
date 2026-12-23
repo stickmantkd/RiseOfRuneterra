@@ -50,6 +50,7 @@ public class TahmKench extends HeroCard {
         ObservableList<BaseCard> myHand = player.getCardsInHand();
         player.setCardsInHand(target.getCardsInHand());
         target.setCardsInHand(myHand);
+        GameEngine.ui().showStatus(player.getName() + " traded hands with " + target.getName() + ".");
         GameEngine.ui().refresh();
     }
 }

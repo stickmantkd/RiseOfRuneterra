@@ -70,7 +70,9 @@ public final class GameplayUtils {
         for (int i = 0; i < count && !player.handIsEmpty(); i++) {
             int choice = GameChoice.selectCard(player, reason,
                     "Choose a card to discard (" + (i + 1) + " of " + count + ")", player.getCardsInHand(), true);
-            GameEngine.deck.discardCard(player.getCardInHand(Math.max(choice, 0)));
+            BaseCard card = player.getCardInHand(Math.max(choice, 0));
+            GameEngine.deck.discardCard(card);
+            GameEngine.ui().showStatus(player.getName() + " discarded " + card.getName() + ".");
             GameEngine.ui().onEvent(GameEvent.CARD_DISCARDED);
         }
         GameEngine.ui().refresh();

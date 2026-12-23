@@ -1,8 +1,10 @@
 package gui.dialog;
 
+import gui.RichText;
 import gui.Settings;
 import gui.SoundManager;
 import gui.SoundManager.Sound;
+import gui.board.GameLog;
 import gui.card.CardView;
 import gui.card.ClassIcon;
 import nongui.baseentity.BaseCard;
@@ -88,6 +90,35 @@ public final class Dialogs {
                 centered(CardView.of(card, 150)),
                 button("Challenge", "primary", () -> close.accept(true)),
                 button("Let it pass", "quiet", () -> close.accept(false))));
+    }
+
+    /** Hands the screen to the next player and shows what they missed. */
+    public static void nextTurn(Player player, GameLog.Recap recap) {
+        Overlay.<Boolean>ask(null, close -> {
+            VBox content = new VBox(8);
+            if (!recap.isEmpty()) {
+                addRecap(content, "What happened to you", recap.aboutYou());
+                addRecap(content, recap.aboutYou().isEmpty() ? "Since your last turn" : "Also since your last turn", recap.others());
+            }
+            Node shown = content;
+            if (recap.aboutYou().size() + recap.others().size() > 9) {
+                ScrollPane scroll = new ScrollPane(content);
+                scroll.setFitToWidth(true);
+                scroll.setPrefHeight(270);
+                content.getStyleClass().add("log");
+                shown = scroll;
+            }
+            Region panel = panel(player.getName(), "It is your turn. Make sure nobody else is looking.", recap.isEmpty() ? null : shown,
+                    button("Show my hand", "primary", () -> close.accept(true)));
+            panel.getStyleClass().add("next-turn");
+            return panel;
+        });
+    }
+
+    private static void addRecap(VBox content, String title, List<String> lines) {
+        if (lines.isEmpty()) return;
+        content.getChildren().add(styled(new Label(title), "fact-name"));
+        for (String line : lines) content.getChildren().add(RichText.names(line, 500));
     }
 
     /** Waits for another player to take over the screen. */

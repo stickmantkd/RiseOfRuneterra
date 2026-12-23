@@ -15,6 +15,7 @@ import nongui.gamelogic.GameEngine;
 import nongui.gamelogic.GameEvent;
 import nongui.gamelogic.GameInteraction;
 
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -78,12 +79,15 @@ public class JavaFxInteraction implements GameInteraction {
     public void showRoll(Player roller, String purpose, int dice1, int dice2, String breakdown, int total, int target) {
         rollPurpose = purpose;
         rollTarget = target;
-        GameLog.add(roller.getName() + " rolls for " + purpose + ": " + breakdown + ".");
+        GameLog.addDetail(roller.getName() + " rolls for " + purpose + ": " + breakdown + ".");
         DiceOverlay.show(roller, purpose, dice1, dice2, breakdown, target);
     }
 
     @Override
     public void showRollResult(Player roller, String purpose, int total, int target, boolean success) {
+        // The objective itself reports who won.
+        String line = roller.getName() + "'s " + purpose + (success ? " ability worked (" : " ability failed (") + total + ", needed " + target + ").";
+        if (Arrays.stream(GameEngine.objectives).noneMatch(o -> o != null && o.getName().equals(purpose))) GameLog.add(line);
         SoundManager.play(success ? Sound.SUCCESS : Sound.FAIL);
         Overlay.toast(purpose + (success ? " succeeded: " : " failed: ") + "rolled " + total + ", needed " + target,
                 success ? "good" : "bad");
@@ -100,7 +104,13 @@ public class JavaFxInteraction implements GameInteraction {
     }
 
     @Override
+    public void showDetail(String message) {
+        GameLog.addDetail(message);
+    }
+
+    @Override
     public void onEvent(GameEvent event) {
+        if (event == GameEvent.TURN_STARTED) GameLog.startTurn(GameEngine.getCurrentPlayer());
         if (!GameEngine.isGameActive()) return; // no sounds while dealing the first hands
         SoundManager.play(switch (event) {
             case CARD_DRAWN -> Sound.DRAW;

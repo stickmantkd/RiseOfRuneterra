@@ -107,7 +107,7 @@ public final class Turn {
     /** Hides the new player's hand until they say they are ready. */
     public static void handOver() {
         BoardView.setHandHidden(true);
-        Dialogs.handOver(current(), "It is your turn. Make sure nobody else is looking.", "Show my hand");
+        Dialogs.nextTurn(current(), GameLog.recapFor(current()));
         BoardView.setHandHidden(false);
     }
 

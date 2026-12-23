@@ -142,6 +142,7 @@ public class GameUI extends Application {
         GameLog.clear();
         GameEngine.reStartGame(playerNames.size());
         for (int i = 0; i < playerNames.size(); i++) GameEngine.players[i].setName(playerNames.get(i));
+        GameLog.startTurn(GameEngine.getCurrentPlayer());
         BoardView.setHandHidden(true); // nobody sees the first hand before the handover
         show(new BoardView());
         later(Turn::handOver);

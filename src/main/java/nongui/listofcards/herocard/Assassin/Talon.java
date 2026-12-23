@@ -60,6 +60,7 @@ public class Talon extends HeroCard {
             int choice = GameChoice.selectCard(player, "Cutthroat", "Choose one pulled card to DISCARD", pulled);
             GameEngine.deck.discardCard(pulled.remove(Math.max(choice, 0)));
         }
+        GameEngine.ui().showStatus(player.getName() + " pulled cards from " + target.getName() + "'s hand.");
         pulled.forEach(player::addCardToHand);
         GameEngine.ui().refresh();
     }

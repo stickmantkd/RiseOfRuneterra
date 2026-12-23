@@ -65,8 +65,11 @@
 .point { -fx-background-color: -gold; }
 .point-spent { -fx-background-color: #6b4c18, #1e0f02; -fx-background-insets: 0, 1.5; }
 .log { -fx-padding: 10; }
-.log .label { -fx-font-size: 12px; -fx-text-fill: -muted; }
-.log .label:first-child { -fx-text-fill: -text; }
+.log-turn { -fx-font-weight: bold; -fx-text-fill: -gold; -fx-padding: 6 0 0 0; }
+.log .rich, .log .rich-strong { -fx-font-size: 13px; }
+.log-detail .rich, .log-detail .rich-strong { -fx-fill: -muted; -fx-font-weight: normal; }
+.rich { -fx-fill: -text; }
+.rich-strong { -fx-fill: #ffe680; -fx-font-weight: bold; }
 
 .scroll-pane, .scroll-pane > .viewport { -fx-background-color: #120700; }
 .scroll-pane { -fx-background-radius: 4; -fx-padding: 0; }
@@ -122,6 +125,7 @@
 .panel { -fx-background-color: -bronze, -panel; -fx-background-insets: 0, 1; -fx-background-radius: 8, 7; -fx-padding: 26 30 26 30; -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.8), 30, 0.1, 0, 12); }
 .panel.hand-over { -fx-alignment: center; }
 .panel.hand-over .label { -fx-alignment: center; -fx-text-alignment: center; -fx-max-width: 520px; }
+.panel.next-turn .title { -fx-font-size: 34px; }
 .panel.hand-over .title { -fx-font-size: 38px; }
 .roll-sum { -fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: -gold; }
 .passing { -fx-text-fill: #8ce8a4; }
