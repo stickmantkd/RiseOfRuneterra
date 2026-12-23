@@ -94,7 +94,11 @@ public class GameUI extends Application {
         if (e.getTarget() instanceof javafx.scene.control.TextField) return;
         boolean board = !Overlay.isOpen() && !screen.getChildren().isEmpty() && screen.getChildren().get(0) instanceof BoardView;
         switch (e.getCode()) {
-            case ESCAPE -> { if (Overlay.isOpen() || !Targeting.isActive()) return; Targeting.cancel(); }
+            case ESCAPE -> {
+                if (Overlay.isOpen()) return; // the open panel handles it
+                if (Targeting.isActive()) Targeting.cancel();
+                else if (board) later(GameUI::pause);
+            }
             case F11 -> stage.setFullScreen(!stage.isFullScreen());
             case D -> { if (board) later(Turn::draw); }
             case H -> { if (!Overlay.isOpen()) later(Dialogs::help); }
@@ -106,6 +110,17 @@ public class GameUI extends Application {
 
     private static void later(Runnable action) {
         Platform.runLater(action);
+    }
+
+    /** Opens the pause menu, unless an action is still being carried out. */
+    public static void pause() {
+        if (Turn.isBusy() || Overlay.isOpen()) return;
+        switch (Dialogs.pause()) {
+            case RESUME -> BoardView.refresh(); // the sound may have been muted in Settings
+            case RESTART -> startGame();
+            case CHANGE_PLAYERS -> showStart();
+            case QUIT -> Platform.exit();
+        }
     }
 
     // ==========================================

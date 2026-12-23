@@ -40,7 +40,7 @@ class GuiSmokeTest {
     private static final int SECONDS = 25;
 
     private static final Set<String> BROWSING =
-            Set.of("", "Close", "Cancel", "Deck", "Discard pile", "Objectives", "How to play", "Change players", "Back", "Hold to see your cards");
+            Set.of("", "Close", "Cancel", "Deck", "Discard pile", "Objectives", "How to play", "Change players", "Back", "Hold to see your cards", "Menu", "Resume");
 
     private final Random random = new Random(Long.getLong("ror.seed", 11));
     private final Map<String, Integer> pressed = new TreeMap<>();
@@ -94,7 +94,7 @@ class GuiSmokeTest {
     private void press(Scene scene, boolean finishing) {
         List<Node> targets = new ArrayList<>();
         collect(scene.getRoot(), targets);
-        targets.removeIf(n -> n instanceof Labeled b && ("Quit".equals(b.getText()) || "Settings".equals(b.getText())));
+        targets.removeIf(n -> n instanceof Labeled b && (List.of("Quit", "Settings", "Restart game", "Change players").contains(b.getText())));
         if (targets.isEmpty()) { // the dice panel has no buttons
             for (Node scrim : scene.getRoot().lookupAll(".scrim")) {
                 if (!scrim.isDisabled()) key(scrim, KeyCode.ESCAPE);
@@ -104,9 +104,9 @@ class GuiSmokeTest {
         // Mostly make real moves instead of only opening and closing panels.
         List<Node> moves = new ArrayList<>(targets);
         List<Node> closing = new ArrayList<>(targets);
-        closing.removeIf(n -> !(n instanceof Button b && List.of("Close", "Cancel", "Back", "Nobody, continue").contains(b.getText())));
+        closing.removeIf(n -> !(n instanceof Button b && List.of("Close", "Cancel", "Back", "Resume", "Nobody, continue").contains(b.getText())));
         // Cards are choices only in panels without a Close button. Elsewhere they just show details.
-        boolean viewer = closing.stream().anyMatch(n -> "Close".equals(((Button) n).getText()));
+        boolean viewer = closing.stream().anyMatch(n -> Set.of("Close", "Resume").contains(((Button) n).getText()));
         moves.removeIf(n -> n instanceof Button b ? BROWSING.contains(b.getText()) : viewer || !(Overlay.isOpen() || Targeting.isActive()));
         if (finishing && !closing.isEmpty()) targets = closing;
         else if (!moves.isEmpty() && random.nextInt(5) > 0) targets = moves;

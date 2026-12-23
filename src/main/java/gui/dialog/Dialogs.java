@@ -233,9 +233,46 @@ public final class Dialogs {
                     fact("Rolls", "Roll two dice. The number in a card's corner, such as 8+, is what you need. A new Hero rolls for its ability right away, for free."),
                     fact("Modifier cards", "Any player may raise or lower any roll. The game asks everyone who holds one."),
                     fact("Challenge cards", "When someone plays a Hero, you may challenge it. Both roll, and the challenger wins ties. If the challenger wins, the Hero is discarded."),
-                    fact("Shortcuts", "D draws a card, M mutes the sound, H opens this help, F11 switches full screen, and Esc closes a panel."));
+                    fact("Shortcuts", "D draws a card, M mutes the sound, H opens this help, F11 switches full screen, and Esc opens the menu or closes a panel."));
             return panel("How to play", null, rules, button("Close", "primary", () -> close.accept(true)));
         });
+    }
+
+    /** What a player can do from the pause menu. */
+    public enum PauseChoice { RESUME, RESTART, CHANGE_PLAYERS, QUIT }
+
+    /** Shows the pause menu. Leaving the game is confirmed first. */
+    public static PauseChoice pause() {
+        while (true) {
+            PauseChoice choice = Overlay.ask(PauseChoice.RESUME, close -> {
+                VBox list = new VBox(10,
+                        wide(button("Resume", "primary", () -> close.accept(PauseChoice.RESUME))),
+                        wide(button("How to play", "quiet", Dialogs::help)),
+                        wide(button("Settings", "quiet", Dialogs::settings)),
+                        wide(button("Restart game", "quiet", () -> close.accept(PauseChoice.RESTART))),
+                        wide(button("Change players", "quiet", () -> close.accept(PauseChoice.CHANGE_PLAYERS))),
+                        wide(button("Quit", "quiet", () -> close.accept(PauseChoice.QUIT))));
+                return panel("Paused", null, list);
+            });
+            boolean leave = switch (choice) {
+                case RESUME -> true;
+                case RESTART -> confirmLeaving("Restart the game?", "Restart game", "Everyone keeps their name, and new cards are dealt.");
+                case CHANGE_PLAYERS -> confirmLeaving("Change players?", "Change players", "You go back to the start screen.");
+                case QUIT -> confirmLeaving("Quit the game?", "Quit", "The game closes.");
+            };
+            if (leave) return choice;
+        }
+    }
+
+    private static boolean confirmLeaving(String title, String action, String result) {
+        return Overlay.ask(false, close -> panel(title, result + " The current game cannot be recovered.", null,
+                button("Keep playing", "primary", () -> close.accept(false)),
+                button(action, "quiet", () -> close.accept(true))));
+    }
+
+    private static Button wide(Button button) {
+        button.setMaxWidth(Double.MAX_VALUE);
+        return button;
     }
 
     public static void settings() {

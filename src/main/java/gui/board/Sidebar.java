@@ -1,5 +1,6 @@
 package gui.board;
 
+import gui.GameUI;
 import gui.Icons;
 import gui.Settings;
 import gui.SoundManager;
@@ -52,8 +53,8 @@ final class Sidebar extends VBox {
 
         Button help = tool(Icons.HELP, "How to play (H)", Dialogs::help);
         mute = tool(Icons.SOUND, "Mute (M)", this::toggleMute);
-        Button settings = Dialogs.button("Settings", "quiet", () -> { Dialogs.settings(); update(); });
-        HBox tools = new HBox(8, help, mute, settings);
+        Button menu = Dialogs.button("Menu", "quiet", GameUI::pause);
+        HBox tools = new HBox(8, help, mute, menu);
 
         getChildren().addAll(turn, gap(6), draw, play, ability, objective, gap(6), deck, discard, objectives, gap(6), log(), tools);
         update();
