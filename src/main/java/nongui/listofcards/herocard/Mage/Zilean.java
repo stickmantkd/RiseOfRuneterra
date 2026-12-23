@@ -1,16 +1,10 @@
 package nongui.listofcards.herocard.Mage;
 
-import nongui.baseentity.BaseCard;
+import nongui.baseentity.Player;
 import nongui.baseentity.cards.HeroCard.HeroCard;
 import nongui.baseentity.cards.MagicCard.MagicCard;
-import nongui.baseentity.Player;
 import nongui.baseentity.properties.UnitClass;
-import nongui.gamelogic.GameEngine;
-import javafx.scene.control.ChoiceDialog;
-
-import java.util.List;
-import java.util.Optional;
-import java.util.stream.Collectors;
+import nongui.gameutils.GameplayUtils;
 
 /**
  * Represents the "Zilean" Hero Card.
@@ -48,50 +42,6 @@ public class Zilean extends HeroCard {
      */
     @Override
     public void useAbility(Player player) {
-        System.out.println("⏳ Zilean uses Rewind! Turning back time...");
-
-        // 1. Filter the discard pile for Magic cards specifically
-        List<BaseCard> magicInDiscard = GameEngine.deck.getDiscardPile().stream()
-                .filter(card -> card instanceof MagicCard)
-                .collect(Collectors.toList());
-
-        // 2. Fail-safe: Check if any magic exists in the past
-        if (magicInDiscard.isEmpty()) {
-            System.out.println("⏳ Time is empty... No Magic cards in discard pile.");
-            return;
-        }
-
-        // 3. Prepare the UI Selection
-        List<String> options = magicInDiscard.stream()
-                .map(BaseCard::getName)
-                .collect(Collectors.toList());
-
-        ChoiceDialog<String> dialog = new ChoiceDialog<>(options.get(0), options);
-        dialog.setTitle("Zilean Ability: Rewind");
-        dialog.setHeaderText("Select a Magic card to bring back to the present");
-        dialog.setContentText("Choose your spell:");
-
-        Optional<String> result = dialog.showAndWait();
-
-        // 4. Time Paradox Resolution: Move the card back to hand
-        result.ifPresent(selectedName -> {
-            BaseCard pickedCard = magicInDiscard.stream()
-                    .filter(c -> c.getName().equals(selectedName))
-                    .findFirst()
-                    .orElse(null);
-
-            if (pickedCard != null) {
-                // Remove from discard and add to hand
-                GameEngine.deck.getDiscardPile().remove(pickedCard);
-                player.addCardToHand(pickedCard);
-
-                System.out.println("⏳ " + player.getName() + " retrieved " + pickedCard.getName() + " from the past!");
-
-                // Synchronize board UI
-                try {
-                    gui.BoardView.refresh();
-                } catch (Exception e) {}
-            }
-        });
+        GameplayUtils.recoverFromDiscard(player, MagicCard.class, "Rewind", "Choose a Magic card to take back");
     }
 }

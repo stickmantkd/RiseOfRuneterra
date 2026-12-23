@@ -1,16 +1,8 @@
 package nongui.gameutils;
 
-import nongui.baseentity.BaseCard;
-import nongui.baseentity.Objective;
-import nongui.listofcards.itemcard.BuffItem.BlueBuff;
-import nongui.listofcards.itemcard.CurseItem.FrozenHeart;
-import nongui.listofcards.herocard.Maskman.Ezreal;
-import nongui.baseentity.properties.UnitClass;
 import nongui.baseentity.LeaderCard;
-import nongui.listofcards.magiccard.HowlingGale;
-import nongui.listofcards.magiccard.PickACard;
-
-import java.util.Random;
+import nongui.baseentity.Objective;
+import nongui.baseentity.properties.UnitClass;
 
 import static nongui.gamelogic.GameEngine.objectiveDeck;
 
@@ -30,7 +22,6 @@ public class GenerationsUtils {
      */
     public static Objective drawObjective() {
         if (objectiveDeck.isDeckEmpty()) {
-            System.out.println("No objectives left in the deck!");
             return null;
         }
         // ✅ Always draw from the top of the deck (index 0)
@@ -40,32 +31,6 @@ public class GenerationsUtils {
     // ==========================================
     // Random Generation (Testing/Prototyping)
     // ==========================================
-
-    /**
-     * Generates a random card from a predefined subset for testing purposes.
-     * @return A new instance of a BaseCard (Item, Magic, or Hero).
-     */
-    public static BaseCard generateRandomCard(){
-        //currently just draw a minion
-        int rand = new Random().nextInt(5);
-        switch (rand) {
-            case 0 -> {
-                return new BlueBuff();
-            }
-            case 1 -> {
-                return new FrozenHeart();
-            }
-            case 2 -> {
-                return new HowlingGale();
-            }
-            case 3 -> {
-                return new PickACard();
-            }
-            default -> {
-                return new Ezreal();
-            }
-        }
-    }
 
     /**
      * Generates a placeholder Leader card.

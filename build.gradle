@@ -38,3 +38,19 @@ jar {
         )
     }
 }
+
+test {
+    useJUnitPlatform { excludeTags 'gui' }
+}
+
+// Opens the real game window and plays at random. Needs a screen.
+tasks.register('guiTest', Test) {
+    group = 'verification'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    systemProperty 'ror.test', 'true'
+    systemProperty 'ror.seed', findProperty('seed') ?: '11'
+    useJUnitPlatform { includeTags 'gui' }
+    testLogging.showStandardStreams = true
+    outputs.upToDateWhen { false }
+}

@@ -1,10 +1,10 @@
 package nongui.listofcards.herocard.Fighter;
 
-import nongui.baseentity.cards.HeroCard.HeroCard;
 import nongui.baseentity.Player;
+import nongui.baseentity.cards.HeroCard.HeroCard;
 import nongui.baseentity.properties.UnitClass;
 import nongui.gamelogic.GameChoice;
-import nongui.gamelogic.GameEngine;
+import nongui.gameutils.GameplayUtils;
 
 /**
  * Represents the "Fiora" Hero Card.
@@ -42,50 +42,12 @@ public class Fiora extends HeroCard {
      */
     @Override
     public void useAbility(Player player) {
-        System.out.println(this.getName() + " uses Riposte!");
+        Player target = GameChoice.selectPlayer(player, GameplayUtils.playersWithHeroes(), "Choose whose Hero to DESTROY");
+        if (target == null) return;
 
-        // 1. Select a target player
-        // Note: Using selectPlayer from GameChoice usually brings up a UI selection.
-        int selectedPlayerIndex = GameChoice.selectPlayer(GameEngine.players);
+        int heroIndex = GameChoice.selectHeroCard(player, target, "Choose a Hero to DESTROY");
+        if (heroIndex == -1) return;
 
-        // Safety check for UI cancellation
-        if (selectedPlayerIndex == -1) {
-            System.out.println("Riposte canceled.");
-            return;
-        }
-
-        Player targetPlayer = GameEngine.players[selectedPlayerIndex];
-
-        // 2. Check if the target player even has any heroes to destroy
-        if (targetPlayer.boardIsEmpty()) {
-            System.out.println(targetPlayer.getName() + " has no Hero cards to destroy.");
-            return;
-        }
-
-        // 3. Select which Hero card to destroy from that player's board
-        int selectedHeroIndex = GameChoice.selectHeroCard(targetPlayer);
-
-        // Safety check for hero selection cancellation
-        if (selectedHeroIndex == -1) {
-            System.out.println("No hero selected. Riposte fails.");
-            return;
-        }
-
-        // 4. Capture reference for logging and discarding before removal
-        HeroCard heroToDestroy = targetPlayer.getHeroCard(selectedHeroIndex);
-
-        // 5. DESTROY! (Removing from their board)
-        boolean success = targetPlayer.removeHeroCard(selectedHeroIndex);
-
-        if (success && heroToDestroy != null) {
-            // ✅ Polish: Ensure the destroyed card goes to the discard pile
-            GameEngine.deck.discardCard(heroToDestroy);
-            System.out.println("⚔️ En Garde! " + heroToDestroy.getName() + " from " + targetPlayer.getName() + " was destroyed.");
-        } else {
-            System.out.println("Failed to destroy the Hero card.");
-        }
-
-        // Refresh board UI to reflect the destruction
-        try { gui.BoardView.refresh(); } catch (Exception e) {}
+        GameplayUtils.destroyHero(target, heroIndex);
     }
 }

@@ -1,12 +1,11 @@
 package nongui.listofcards.herocard.Maskman;
 
 import nongui.baseentity.BaseCard;
+import nongui.baseentity.Player;
 import nongui.baseentity.cards.HeroCard.HeroCard;
 import nongui.baseentity.cards.Itemcard.ItemCard;
-import nongui.baseentity.Player;
 import nongui.baseentity.properties.UnitClass;
-import javafx.scene.control.ChoiceDialog;
-
+import nongui.gamelogic.GameChoice;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -48,78 +47,21 @@ public class Ezreal extends HeroCard {
      */
     @Override
     public void useAbility(Player player) {
-        // Refresh UI to show Ezreal's presence before action starts
-        try { gui.BoardView.refresh(); } catch (Exception e) {}
-
-        System.out.println("✨ " + this.getName() + " uses Prodigal Explorer!");
-
-        int initialHandSize = player.getCardsInHand().size();
-
-        // 1. Draw 2 cards phase
+        List<BaseCard> before = new ArrayList<>(player.getCardsInHand());
         player.drawRandomCard();
         player.drawRandomCard();
 
-        int newHandSize = player.getCardsInHand().size();
-        ArrayList<BaseCard> drawnCards = new ArrayList<>();
-
-        // Capture newly drawn cards into a sub-list
-        for (int i = initialHandSize; i < newHandSize; i++) {
-            drawnCards.add(player.getCardsInHand().get(i));
+        List<BaseCard> items = new ArrayList<>();
+        for (BaseCard card : player.getCardsInHand()) {
+            if (card instanceof ItemCard && !before.contains(card)) items.add(card);
         }
+        if (items.isEmpty()) return;
 
-        System.out.println(player.getName() + " discovered:");
-        ArrayList<ItemCard> drawnItems = new ArrayList<>();
+        int choice = GameChoice.selectCard(player, "Prodigal Explorer", "Play one drawn Item now? Cancel to keep it.", items);
+        if (choice == -1) return;
 
-        // 2. Identify Item cards in the discovery
-        for (BaseCard card : drawnCards) {
-            System.out.println("- " + card.getName());
-            if (card instanceof ItemCard) {
-                drawnItems.add((ItemCard) card);
-            }
-        }
-
-        // 3. Instant Play Phase
-        if (!drawnItems.isEmpty()) {
-            List<String> options = new ArrayList<>();
-            options.add("0 : Keep in hand");
-
-            for (int i = 0; i < drawnItems.size(); i++) {
-                options.add((i + 1) + " : Play " + drawnItems.get(i).getName());
-            }
-
-            ChoiceDialog<String> dialog = new ChoiceDialog<>(options.get(0), options);
-            dialog.setTitle("Ezreal Ability: Prodigal Explorer");
-            dialog.setHeaderText("✨ Treasure Found! You drew " + drawnItems.size() + " Item(s).");
-            dialog.setContentText("Play one immediately for a display of skill?");
-
-            String result = dialog.showAndWait().orElse("0 : Keep in hand");
-
-            // Execute selection
-            if (!result.startsWith("0")) {
-                int choiceIndex = Integer.parseInt(result.split(" ")[0]) - 1;
-                ItemCard itemToPlay = drawnItems.get(choiceIndex);
-
-                System.out.println("⚡ Ezreal utilizes " + itemToPlay.getName() + "!");
-
-                // Temporarily remove to trigger play logic
-                player.getCardsInHand().remove(itemToPlay);
-
-                // 4. Trigger item application
-                boolean isSuccessfullyPlayed = itemToPlay.playCard(player);
-
-                if (isSuccessfullyPlayed) {
-                    System.out.println(">>> [SYSTEM] " + itemToPlay.getName() + " applied! <<<");
-                } else {
-                    // Fail-safe: Return to hand if play is aborted or failed
-                    player.addCardToHand(itemToPlay);
-                    System.out.println(">>> [SYSTEM] " + itemToPlay.getName() + " returned to hand. <<<");
-                }
-            } else {
-                System.out.println("Items kept in hand for future turns.");
-            }
-        }
-
-        // Final UI Sync
-        try { gui.BoardView.refresh(); } catch (Exception e) {}
+        ItemCard item = (ItemCard) items.get(choice);
+        player.removeCardFromHand(item);
+        if (!item.playCard(player)) player.addCardToHand(item);
     }
 }

@@ -1,239 +1,110 @@
 package nongui.gameutils;
 
+import nongui.baseentity.Player;
 import nongui.baseentity.cards.HeroCard.HeroCard;
 import nongui.baseentity.properties.UnitClass;
-import nongui.baseentity.Player;
+import nongui.gamelogic.GameEngine;
 import nongui.listofcards.itemcard.BuffItem.BlueBuff;
 import nongui.listofcards.itemcard.BuffItem.TearOfTheGoddess;
 import nongui.listofcards.itemcard.CurseItem.DarkSeal;
 import nongui.listofcards.itemcard.CurseItem.FrozenHeart;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Random;
+import java.util.function.IntSupplier;
 
 /**
- * Utility class for all dice-rolling mechanics in the game.
- * It calculates rolls for general actions, challenges, and hero abilities,
- * including class-based bonuses, item effects, and UI breakdowns.
+ * All dice rolls: two dice, plus leader, item and objective bonuses, plus Modifier cards.
  */
-public class DiceUtils {
+public final class DiceUtils {
 
-    private static final Random rand = new Random();
+    private static final Random RANDOM = new Random();
 
-    // ==========================================
-    // Public API: Rolls
-    // ==========================================
+    /** Supplies each die value. Replaceable so tests can fix the rolls. */
+    private static IntSupplier die = () -> RANDOM.nextInt(6) + 1;
 
-    /**
-     * Executes a standard 2d6 roll for a player.
-     * Includes Roll Bonuses and Maskman class bonuses.
-     * * @param player The player rolling the dice.
-     * @return The final total after all bonuses and modifiers.
-     */
-    public static int getRoll(Player player) {
-        int dice1 = rand.nextInt(6) + 1;
-        int dice2 = rand.nextInt(6) + 1;
-        int base  = dice1 + dice2;
+    private DiceUtils() {}
 
-        List<String> bonusTerms = new ArrayList<>();
-        int bonusTotal = 0;
-
-        int rollBonus = player.getRollBonus();
-        if (rollBonus != 0) {
-            bonusTerms.add(signed(rollBonus) + " (Roll Bonus)");
-            bonusTotal += rollBonus;
-        }
-
-        if (player.getOwnedLeader().getUnitClass() == UnitClass.Maskman) {
-            bonusTerms.add("+1 (Maskman)");
-            bonusTotal += 1;
-        }
-
-        int total = base + bonusTotal;
-        player.setCurrentRoll(total);
-
-        // Show animation with full breakdown
-        String breakdown = buildBreakdown(dice1, dice2, bonusTerms, total);
-        gui.DiceView.showDiceRoll(dice1, dice2, breakdown);
-
-        // Modifier phase (may adjust total further)
-        total = ModifierUtils.TriggerModifier(total, player);
-        player.setCurrentRoll(total);
-
-        return total;
+    /** Replaces the die, or restores the random one when given null. */
+    public static void setDie(IntSupplier newDie) {
+        die = newDie != null ? newDie : () -> RANDOM.nextInt(6) + 1;
     }
 
     /**
-     * Executes a 2d6 roll specifically for a Challenge attempt.
-     * Applies double Roll Bonuses, Permanent Challenge Bonuses, and Fighter class bonuses.
+     * Rolls to defeat an objective.
+     *
+     * @return The total after bonuses and Modifier cards.
+     */
+    public static int rollForObjective(Player player, String objective, int target) {
+        Bonuses bonuses = new Bonuses().add(player.getRollBonus(), "turn bonus");
+        if (player.getOwnedLeader().getUnitClass() == UnitClass.Maskman) bonuses.add(1, "leader");
+        return roll(player, objective, target, bonuses);
+    }
+
+    /**
+     * Rolls for one side of a challenge.
+     *
+     * @return The total after bonuses and Modifier cards.
      */
     public static int rollForChallenge(Player player) {
-        int dice1 = rand.nextInt(6) + 1;
-        int dice2 = rand.nextInt(6) + 1;
-        int base  = dice1 + dice2;
-
-        List<String> bonusTerms = new ArrayList<>();
-        int bonusTotal = 0;
-
-        int rollBonus = player.getRollBonus();
-        if (rollBonus != 0) {
-            // NOTE: getRollBonus() is applied twice in the original logic — preserved here.
-            bonusTerms.add(signed(rollBonus * 2) + " (Roll Bonus ×2)");
-            bonusTotal += rollBonus * 2;
-        }
-
-        int challengeBonus = player.getPermanentChallengeBonus();
-        if (challengeBonus != 0) {
-            bonusTerms.add(signed(challengeBonus) + " (Challenge Bonus)");
-            bonusTotal += challengeBonus;
-        }
-
-        if (player.getOwnedLeader().getUnitClass() == UnitClass.Fighter) {
-            bonusTerms.add("+2 (Fighter)");
-            bonusTotal += 2;
-        }
-
-        int total = base + bonusTotal;
-        player.setCurrentRoll(total);
-
-        String breakdown = buildBreakdown(dice1, dice2, bonusTerms, total);
-        gui.DiceView.showDiceRoll(dice1, dice2, breakdown);
-
-        total = ModifierUtils.TriggerModifier(total, player);
-        player.setCurrentRoll(total);
-
-        return total;
+        Bonuses bonuses = new Bonuses()
+                .add(player.getRollBonus(), "turn bonus")
+                .add(player.getPermanentChallengeBonus(), "Infernal Drake");
+        if (player.getOwnedLeader().getUnitClass() == UnitClass.Fighter) bonuses.add(2, "leader");
+        return roll(player, "Challenge", 0, bonuses);
     }
 
     /**
-     * Executes a 2d6 roll for activating a Hero's ability.
-     * Handles specific item effects like Blue Buff, Frozen Heart, Tear, and Dark Seal.
-     * * @param card        The Hero Card attempting the ability.
-     * @param targetScore The required total to succeed.
-     * @return true if the final total meets or exceeds the targetScore.
+     * Rolls to use a Hero's ability, and applies Items that react to the result.
+     *
+     * @return true if the final total reaches the target.
      */
-    public static boolean rollForAbility(HeroCard card, int targetScore) {
-        int dice1 = rand.nextInt(6) + 1;
-        int dice2 = rand.nextInt(6) + 1;
-        int base  = dice1 + dice2;
+    public static boolean rollForAbility(HeroCard hero, int target) {
+        Player owner = hero.getOwner();
+        Bonuses bonuses = new Bonuses()
+                .add(owner.getRollBonus(), "turn bonus")
+                .add(owner.getPermanentAbilityBonus(), "Blue Sentinel");
+        if (owner.getOwnedLeader().getUnitClass() == UnitClass.Support) bonuses.add(1, "leader");
+        if (hero.getItem() instanceof BlueBuff) bonuses.add(2, "Blue Buff");
+        if (hero.getItem() instanceof FrozenHeart) bonuses.add(-2, "Frozen Heart");
 
-        List<String> bonusTerms = new ArrayList<>();
-        int bonusTotal = 0;
+        int total = roll(owner, hero.getName(), target, bonuses);
+        boolean success = total >= target;
+        GameEngine.ui().showRollResult(owner, hero.getName(), total, target, success);
 
-        Player owner = card.getOwner();
-        if (owner != null) {
-            int rollBonus = owner.getRollBonus();
-            if (rollBonus != 0) {
-                bonusTerms.add(signed(rollBonus) + " (Roll Bonus)");
-                bonusTotal += rollBonus;
-            }
-
-            int abilityBonus = owner.getPermanentAbilityBonus();
-            if (abilityBonus != 0) {
-                bonusTerms.add(signed(abilityBonus) + " (Ability Bonus)");
-                bonusTotal += abilityBonus;
-            }
-
-            if (owner.getOwnedLeader().getUnitClass() == UnitClass.Support) {
-                bonusTerms.add("+1 (Support)");
-                bonusTotal += 1;
-            }
+        if (!success && hero.getItem() instanceof TearOfTheGoddess) {
+            GameEngine.ui().showStatus("Tear of the Goddess: " + owner.getName() + " draws a card.");
+            owner.drawRandomCard();
+        } else if (success && hero.getItem() instanceof DarkSeal) {
+            GameplayUtils.discardCards(owner, 1, "Dark Seal");
         }
-
-        // Item Specific Logic
-        if (card.getItem() instanceof BlueBuff) {
-            bonusTerms.add("+2 (Blue Buff)");
-            bonusTotal += 2;
-        } else if (card.getItem() instanceof FrozenHeart) {
-            bonusTerms.add("-2 (Snake's Embrace)");
-            bonusTotal -= 2;
-        }
-
-        int total = base + bonusTotal;
-
-        String breakdown = buildBreakdown(dice1, dice2, bonusTerms, total);
-        gui.DiceView.showAbilityRoll(dice1, dice2, breakdown, total, targetScore);
-
-        if (owner != null) {
-            owner.setCurrentRoll(total);
-            total = ModifierUtils.TriggerModifier(total, owner);
-            owner.setCurrentRoll(total);
-        }
-
-        boolean success = total >= targetScore;
-
-        // On-Roll Item Effects (Tear / Dark Seal)
-        if (owner != null) {
-            if (!success && card.getItem() instanceof TearOfTheGoddess) {
-                System.out.println("💧 Tear of the Goddess: Drawing a card...");
-                owner.drawRandomCard();
-            } else if (success && card.getItem() instanceof DarkSeal) {
-                System.out.println("🪙 Cursed Doubloon: Success! Now pay the price...");
-                handleCursedDiscard(owner);
-            }
-        }
-
-        try { gui.BoardView.refresh(); } catch (Exception e) {}
         return success;
     }
 
-    // ==========================================
-    // Internal Helpers
-    // ==========================================
+    private static int roll(Player player, String purpose, int target, Bonuses bonuses) {
+        int dice1 = die.getAsInt();
+        int dice2 = die.getAsInt();
+        int total = dice1 + dice2 + bonuses.total;
+        player.setCurrentRoll(total);
 
-    /**
-     * Builds a human-readable breakdown string for the UI.
-     * Example: "4 + 3  +1 (Maskman)  = 8"
-     */
-    private static String buildBreakdown(int d1, int d2, List<String> bonusTerms, int total) {
-        StringBuilder sb = new StringBuilder();
-        sb.append(d1).append(" + ").append(d2);
-        for (String term : bonusTerms) {
-            sb.append("  ").append(term);
+        String breakdown = dice1 + " + " + dice2 + bonuses.text + " = " + total;
+        GameEngine.ui().showRoll(player, purpose, dice1, dice2, breakdown, total, target);
+
+        total = ModifierUtils.TriggerModifier(total, player);
+        player.setCurrentRoll(total);
+        return total;
+    }
+
+    /** Adds up bonuses and remembers where they came from. */
+    private static final class Bonuses {
+        private int total = 0;
+        private final StringBuilder text = new StringBuilder();
+
+        Bonuses add(int value, String source) {
+            if (value != 0) {
+                total += value;
+                text.append(value > 0 ? " + " : " - ").append(Math.abs(value)).append(" (").append(source).append(")");
+            }
+            return this;
         }
-        sb.append("  =  ").append(total);
-        return sb.toString();
-    }
-
-    private static String signed(int value) {
-        return value >= 0 ? "+" + value : String.valueOf(value);
-    }
-
-    /**
-     * Specialized UI logic for forcing a discard when a Cursed Item effect triggers.
-     */
-    private static void handleCursedDiscard(Player player) {
-        if (player.getCardsInHand().isEmpty()) return;
-
-        java.util.List<String> options = player.getCardsInHand().stream()
-                .map(c -> c.getName())
-                .collect(java.util.stream.Collectors.toList());
-
-        javafx.application.Platform.runLater(() -> {
-            javafx.scene.control.ChoiceDialog<String> dialog =
-                    new javafx.scene.control.ChoiceDialog<>(options.get(0), options);
-            dialog.setTitle("Cursed Doubloon");
-            dialog.setHeaderText(player.getName() + ", choose a card to DISCARD (Curse Penalty)");
-            dialog.setContentText("Select card:");
-
-            java.util.Optional<String> result = dialog.showAndWait();
-            String selectedName = result.orElse(options.get(0));
-
-            nongui.baseentity.BaseCard toDiscard = player.getCardsInHand().stream()
-                    .filter(c -> c.getName().equals(selectedName))
-                    .findFirst().orElse(player.getCardsInHand().get(0));
-
-            player.getCardsInHand().remove(toDiscard);
-            nongui.gamelogic.GameEngine.deck.discardCard(toDiscard);
-            System.out.println("🗑️ Curse claimed: " + toDiscard.getName());
-
-            try { gui.BoardView.refresh(); } catch (Exception e) {}
-        });
-    }
-
-    // Legacy fallback
-    public static int getRoll() {
-        return getRoll(new Player("Dummy"));
     }
 }

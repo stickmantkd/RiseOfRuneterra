@@ -24,13 +24,11 @@ public class AbyssalMask extends ItemCard {
 
     @Override
     public void onEquip(HeroCard hero) {
-        System.out.println("🌌 Abyssal Mask has silenced " + hero.getName() + "!");
         hero.setCanUseAbility(false);
     }
 
     @Override
     public void onUnEquip(HeroCard hero) {
-        System.out.println("✨ The Abyssal Mask releases its grip on " + hero.getName());
         hero.setCanUseAbility(true);
     }
 }

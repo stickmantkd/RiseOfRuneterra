@@ -1,5 +1,6 @@
 package nongui.listofcards.herocard.Tank;
 
+import nongui.gamelogic.GameEngine;
 import nongui.baseentity.cards.HeroCard.HeroCard;
 import nongui.baseentity.Player;
 import nongui.baseentity.properties.UnitClass;
@@ -40,15 +41,11 @@ public class Ornn extends HeroCard {
      */
     @Override
     public void useAbility(Player player) {
-        System.out.println("🔨 " + this.getName() + " forges a masterpiece! (Master Craftsman)");
-        System.out.println("🔥 All rolls for " + player.getName() + " get +5 until the end of this turn.");
 
         // Apply the significant forge bonus
         player.setRollBonus(player.getRollBonus() + 5);
 
         // Sync UI to potentially display the bonus value near the player's profile
-        try {
-            gui.BoardView.refresh();
-        } catch (Exception e) {}
+        GameEngine.ui().refresh();
     }
 }

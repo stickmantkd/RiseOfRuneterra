@@ -1,9 +1,9 @@
 package nongui.baseentity;
 
+import nongui.gamelogic.GameEngine;
+
 import static nongui.gameutils.DiceUtils.*;
 import static nongui.gameutils.GameplayUtils.*;
-import javafx.scene.control.Alert;
-import javafx.application.Platform;
 
 /**
  * An abstract base class representing an Objective (Boss Monster) in the game.
@@ -102,44 +102,30 @@ public abstract class Objective {
     public boolean tryToComplete(int index, Player player) {
         // 1. ตรวจสอบเงื่อนไขฮีโร่
         if (!canTry(player)) {
-            showSimpleAlert("Condition Not Met", "Requirement: " + getRequirementDescription());
+            GameEngine.ui().showMessage("Requirement not met", "Requirement: " + getRequirementDescription());
             return false;
         }
 
         // 2. ทอยเต๋า (ดึงค่า RollBonus จาก Ornn/Elixir มาคำนวณอัตโนมัติ)
-        int roll = getRoll(player);
+        int roll = rollForObjective(player, name, minTargetRoll);
 
-        // 3. ตรวจสอบผลแพ้-ชนะ
-        if (roll >= minTargetRoll && roll <= maxTargetRoll) {
+        // Bonuses may push a roll above 12, which still counts as a win.
+        boolean success = roll >= minTargetRoll;
+        GameEngine.ui().showRollResult(player, name, roll, minTargetRoll, success);
+        if (success) {
             player.addOwnedObjective(this);
+            rotateObjective(index);
+            GameEngine.ui().showStatus(player.getName() + " defeated " + name + ".");
             grantPrize(player);
-
-            showSimpleAlert("Victory!", "You defeated " + name + "!\nPrize: " + prizeDescription);
-            rotateObjective(index); // เลื่อน Objective ตัวใหม่ขึ้นมาแทน
         } else {
+            GameEngine.ui().showStatus(name + " beat " + player.getName() + ".");
             grantPunishment(player);
-            showSimpleAlert("Defeat", name + " strikes back!\nPunishment: " + punishmentDescription);
         }
 
         // Refresh กระดานหลังจบการต่อสู้
-        try { gui.BoardView.refresh(); } catch (Exception e) {}
+        GameEngine.ui().refresh();
 
         return true;
-    }
-
-    /**
-     * Helper method to show an alert dialog on the GUI.
-     * @param title   The title of the alert.
-     * @param content The text content to display.
-     */
-    private void showSimpleAlert(String title, String content) {
-        Platform.runLater(() -> {
-            Alert alert = new Alert(Alert.AlertType.INFORMATION);
-            alert.setTitle(title);
-            alert.setHeaderText(null);
-            alert.setContentText(content);
-            alert.showAndWait();
-        });
     }
 
     // ==========================================

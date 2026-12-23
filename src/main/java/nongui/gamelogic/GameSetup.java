@@ -109,7 +109,6 @@ public class GameSetup {
 
         // Finalize deck
         Collections.shuffle(GameEngine.deck.getGameDeck());
-        System.out.println("Deck initialized with " + GameEngine.deck.getGameDeck().size() + " cards.");
     }
 
     /**

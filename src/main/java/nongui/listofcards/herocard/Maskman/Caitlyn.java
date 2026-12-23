@@ -1,14 +1,10 @@
 package nongui.listofcards.herocard.Maskman;
 
-import nongui.baseentity.cards.HeroCard.HeroCard;
 import nongui.baseentity.Player;
+import nongui.baseentity.cards.HeroCard.HeroCard;
 import nongui.baseentity.properties.UnitClass;
 import nongui.gamelogic.GameChoice;
-import nongui.gamelogic.GameEngine;
-
-import java.util.ArrayList;
-
-import static nongui.gamelogic.GameEngine.players;
+import nongui.gameutils.GameplayUtils;
 
 /**
  * Represents the "Caitlyn" Hero Card.
@@ -47,52 +43,13 @@ public class Caitlyn extends HeroCard {
      */
     @Override
     public void useAbility(Player player) {
-        System.out.println("🎯 " + this.getName() + " is locking on! (Ace in the Hole)");
-
-        // 1. Identify valid targets (Opponents with non-empty boards)
-        ArrayList<Player> validTargetsList = new ArrayList<>();
-        for (Player p : players) {
-            if (p != player && !p.boardIsEmpty()) {
-                validTargetsList.add(p);
-            }
+        Player target = GameChoice.selectPlayer(player, GameplayUtils.opponentsWithHeroes(player), "Choose whose Hero to DESTROY");
+        if (target != null) {
+            int heroIndex = GameChoice.selectHeroCard(player, target, "Choose a Hero to DESTROY");
+            if (heroIndex != -1) GameplayUtils.destroyHero(target, heroIndex);
         }
 
-        // 2. Destruction Phase
-        if (validTargetsList.isEmpty()) {
-            System.out.println("No enemy heroes available to DESTROY! Skipping destruction.");
-        } else {
-            Player[] validTargetsArray = validTargetsList.toArray(new Player[0]);
-
-            // Select Target Player
-            System.out.println(player.getName() + ", choose a player to DESTROY their hero:");
-            int targetIndex = GameChoice.selectPlayer(validTargetsArray);
-
-            if (targetIndex != -1) {
-                Player targetPlayer = validTargetsArray[targetIndex];
-
-                // Select Target Hero
-                System.out.println("Select a hero from " + targetPlayer.getName() + "'s board to DESTROY:");
-                int heroIndex = GameChoice.selectHeroCard(targetPlayer);
-
-                if (heroIndex != -1) {
-                    // Capture reference and destroy
-                    HeroCard heroToDestroy = targetPlayer.getHeroCard(heroIndex);
-                    targetPlayer.removeHeroCard(heroIndex);
-
-                    // ✅ Add to discard pile
-                    GameEngine.deck.discardCard(heroToDestroy);
-
-                    System.out.println("💥 BOOM! " + (heroToDestroy != null ? heroToDestroy.getName() : "A hero") +
-                            " from " + targetPlayer.getName() + "'s board was neutralized!");
-                }
-            }
-        }
-
-        // 3. Draw Phase (Independent of the destruction result)
-        System.out.println("🃏 " + player.getName() + " draws 1 card to replenish resources.");
+        // The draw happens even when no Hero was destroyed.
         player.drawRandomCard();
-
-        // Sync GUI state
-        try { gui.BoardView.refresh(); } catch (Exception e) {}
     }
 }

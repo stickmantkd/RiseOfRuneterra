@@ -1,9 +1,9 @@
 package nongui.listofobjective;
 
-import nongui.baseentity.cards.HeroCard.HeroCard;
 import nongui.baseentity.Objective;
 import nongui.baseentity.Player;
-import gui.board.StatusBar;
+import nongui.baseentity.cards.HeroCard.HeroCard;
+import nongui.gameutils.GameplayUtils;
 
 /**
  * Represents the "Baron Nashor" Objective Card.
@@ -25,9 +25,9 @@ public class BaronNashor extends Objective {
                 10,
                 12
         );
-        setRequirementDescription("have 3 Heroes");
-        setPrizeDescription("10+ | drawn 5 cards");
-        setPunishmentDescription("9- | Sacrifice 1 Heroes");
+        setRequirementDescription("Requires at least 3 Heroes.");
+        setPrizeDescription("10+ | DRAW 5 cards.");
+        setPunishmentDescription("9- | SACRIFICE 1 Hero.");
     }
 
     @Override
@@ -50,43 +50,6 @@ public class BaronNashor extends Objective {
 
     @Override
     public void grantPunishment(Player player) {
-        StatusBar.showMessage("💀 Baron! Punishment: " + getPunishmentDescription());
-
-        javafx.application.Platform.runLater(() -> {
-            HeroCard[] heroes = player.getOwnedHero();
-            java.util.List<String> options = new java.util.ArrayList<>();
-
-            for (HeroCard h : heroes) {
-                if (h != null) {
-                    options.add(h.getName());
-                }
-            }
-
-            if (options.isEmpty()) return;
-
-            javafx.scene.control.ChoiceDialog<String> dialog = new javafx.scene.control.ChoiceDialog<>(options.get(0), options);
-            dialog.setTitle("Baron's Sacrifice");
-            dialog.setHeaderText("Choose a Hero to SACRIFICE");
-
-            java.util.Optional<String> result = dialog.showAndWait();
-            String selectedName = result.orElse(options.get(0));
-
-            for (int i = 0; i < heroes.length; i++) {
-                if (heroes[i] != null && heroes[i].getName().equals(selectedName)) {
-                    if (heroes[i].getItem() != null) {
-                        heroes[i].getItem().onUnEquip(heroes[i]);
-                    }
-
-                    nongui.gamelogic.GameEngine.deck.discardCard(heroes[i]);
-                    StatusBar.showMessage(heroes[i].getName() + " was consumed by the Baron...");
-
-                    heroes[i] = null;
-                    break;
-                }
-            }
-            try {
-                gui.BoardView.refresh();
-            } catch (Exception e) {}
-        });
+        GameplayUtils.sacrificeHero(player, 1, getName());
     }
 }

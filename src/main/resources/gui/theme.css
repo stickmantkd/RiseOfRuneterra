@@ -1,0 +1,132 @@
+/* Rise of Runeterra: dark fantasy, gold on brown, green felt table. */
+
+.root {
+    -gold: #ffd700;
+    -bronze: #8b6914;
+    -text: #f5deb3;
+    -muted: #c8a870;
+    -panel: #241204;
+    -deep: #140900;
+    -fx-font-family: "Georgia";
+    -fx-font-size: 14px;
+    -fx-accent: #8a5a10;
+    -fx-focus-color: -gold;
+    -fx-faint-focus-color: transparent;
+}
+
+.window { -fx-background-color: #120800; }
+.label, .check-box { -fx-text-fill: -text; }
+
+.title { -fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: -gold; }
+.game-title { -fx-font-size: 58px; -fx-font-weight: bold; -fx-text-fill: -gold; }
+.fact-name { -fx-font-weight: bold; -fx-text-fill: -gold; }
+.flavor { -fx-font-style: italic; -fx-text-fill: -muted; }
+.hint { -fx-text-fill: -muted; }
+.blocked { -fx-text-fill: #ffa07a; }
+
+.icon { -fx-fill: transparent; -fx-stroke: -gold; -fx-stroke-width: 1.6; -fx-stroke-line-cap: round; -fx-stroke-line-join: round; }
+
+/* --- Buttons --- */
+.button {
+    -fx-background-color: -bronze, #3a1f04;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 5, 4;
+    -fx-text-fill: -text;
+    -fx-padding: 9 18 9 18;
+    -fx-cursor: hand;
+}
+.button:hover { -fx-background-color: -gold, #5a3208; }
+.button:pressed { -fx-background-color: -gold, #2a1502; }
+.button:focused { -fx-background-color: -gold, #4a2806; -fx-background-insets: 0, 2; }
+.button:disabled { -fx-opacity: 0.45; }
+.button.primary { -fx-background-color: -gold, #e0b020; -fx-text-fill: #241204; -fx-font-weight: bold; }
+.button.primary:hover { -fx-background-color: #fff0a0, #ffd040; }
+.button.primary:pressed { -fx-background-color: -bronze, #c09010; }
+.button.primary:focused { -fx-background-color: #ffffff, #e0b020; }
+.button.quiet { -fx-background-color: #6b4c18, #1e0f02; }
+.button.quiet:hover { -fx-background-color: -gold, #3a2006; }
+.button.quiet:focused { -fx-background-color: -gold, #2a1604; }
+.button.option { -fx-alignment: center-left; }
+.button.raise { -fx-background-color: #58c878, #14381e; -fx-text-fill: #a8f0b8; -fx-font-weight: bold; -fx-padding: 6 14 6 14; }
+.button.lower { -fx-background-color: #e07060, #421410; -fx-text-fill: #ffc0b4; -fx-font-weight: bold; -fx-padding: 6 14 6 14; }
+.button.raise:hover, .button.raise:focused, .button.lower:hover, .button.lower:focused { -fx-background-insets: 0, 2; -fx-text-fill: white; }
+.button.action { -fx-padding: 8 12 8 12; }
+.button.tool { -fx-padding: 8 11 8 11; }
+.cost { -fx-text-fill: -muted; -fx-font-size: 12px; }
+
+/* --- Sidebar --- */
+.board { -fx-background-color: -deep; }
+.sidebar { -fx-background-color: linear-gradient(to bottom, #241204, #160a01); -fx-padding: 18 14 14 14; -fx-border-color: transparent -bronze transparent transparent; }
+.point, .point-spent { -fx-min-width: 14px; -fx-min-height: 14px; -fx-max-width: 14px; -fx-max-height: 14px; -fx-background-radius: 7; }
+.point { -fx-background-color: -gold; }
+.point-spent { -fx-background-color: #6b4c18, #1e0f02; -fx-background-insets: 0, 1.5; }
+.log { -fx-padding: 10; }
+.log .label { -fx-font-size: 12px; -fx-text-fill: -muted; }
+.log .label:first-child { -fx-text-fill: -text; }
+
+.scroll-pane, .scroll-pane > .viewport { -fx-background-color: #120700; }
+.scroll-pane { -fx-background-radius: 4; -fx-padding: 0; }
+.scroll-bar { -fx-background-color: transparent; }
+.scroll-bar .thumb { -fx-background-color: #6b4c18; -fx-background-radius: 4; -fx-background-insets: 2; }
+.scroll-bar .thumb:hover { -fx-background-color: -bronze; }
+.scroll-bar .track, .scroll-bar .increment-button, .scroll-bar .decrement-button { -fx-background-color: transparent; }
+
+/* --- Table --- */
+.table { -fx-background-color: radial-gradient(center 50% 45%, radius 75%, #17381c, #071208); -fx-padding: 14 16 10 16; -fx-spacing: 10; }
+.opponent { -fx-background-color: rgba(8, 18, 8, 0.72); -fx-background-radius: 6; -fx-padding: 8 9 9 9; }
+.opponent .label { -fx-font-size: 12px; -fx-text-fill: #d8cda8; }
+.opponent .player-name { -fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: -gold; }
+.party { -fx-padding: 0; }
+.class-have, .class-missing { -fx-padding: 3 8 3 8; -fx-background-radius: 10; -fx-font-size: 12px; }
+.class-have { -fx-background-color: -gold; -fx-text-fill: #241204; -fx-font-weight: bold; }
+.class-missing { -fx-background-color: #55704e, #0c1c0e; -fx-background-insets: 0, 1; -fx-text-fill: #c4d2b4; }
+
+/* --- Cards --- */
+.card { -fx-background-color: -bronze, #1c0d00; -fx-background-insets: 0, 2; -fx-background-radius: 5, 3; }
+.card.leader { -fx-background-color: #d8b040, #1c0d00; }
+.card.clickable { -fx-cursor: hand; }
+.card.clickable:hover, .card.clickable:focused { -fx-background-color: -gold; -fx-background-insets: 0; -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.8), 14, 0.2, 0, 6); }
+.card.ready { -fx-background-color: #6ee08a, #1c0d00; }
+.hand-card.clickable:hover, .hand-card.clickable:focused { -fx-translate-y: -10; -fx-view-order: -1; }
+.card.spent > .image-view { -fx-opacity: 0.35; }
+.card-state { -fx-background-color: rgba(20, 9, 0, 0.88); -fx-padding: 3 9 3 9; -fx-background-radius: 3; -fx-font-size: 12px; }
+.card-name { -fx-alignment: center; -fx-text-alignment: center; -fx-background-color: rgba(20, 8, 0, 0.88); -fx-padding: 3 2 3 2; -fx-font-weight: bold; }
+.card-badge { -fx-background-color: rgba(20, 8, 0, 0.9); -fx-background-radius: 3 0 7 0; -fx-text-fill: -gold; -fx-font-weight: bold; -fx-padding: 1 6 2 5; }
+.card-count { -fx-background-color: -gold; -fx-background-radius: 0 3 0 7; -fx-text-fill: #241204; -fx-font-weight: bold; -fx-padding: 1 6 2 7; }
+.card-item { -fx-background-color: -gold; }
+.card-missing { -fx-padding: 6; -fx-text-alignment: center; }
+.card.face-down { -fx-background-color: -bronze, #3a1f08, -bronze, #241204; -fx-background-insets: 0, 2, 7, 8; }
+.card.face-down .icon { -fx-stroke: -bronze; }
+.slot { -fx-background-color: rgba(120, 160, 110, 0.32), #0c1d0e; -fx-background-insets: 0, 1; -fx-background-radius: 5, 4; }
+
+/* --- Panels --- */
+.scrim { -fx-background-color: rgba(8, 3, 0, 0.74); }
+.panel { -fx-background-color: -bronze, -panel; -fx-background-insets: 0, 1; -fx-background-radius: 8, 7; -fx-padding: 26 30 26 30; -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.8), 30, 0.1, 0, 12); }
+.panel.hand-over { -fx-alignment: center; }
+.panel.hand-over .label { -fx-alignment: center; -fx-text-alignment: center; -fx-max-width: 520px; }
+.panel.hand-over .title { -fx-font-size: 38px; }
+.roll-sum { -fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: -gold; }
+.roll-total { -fx-font-size: 52px; -fx-font-weight: bold; -fx-text-fill: -gold; }
+.die { -fx-background-color: #b89a5a, #f8f0d8; -fx-background-insets: 0, 2; -fx-background-radius: 14, 12; -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.7), 12, 0.1, 0, 5); }
+.pip { -fx-fill: #241204; }
+
+.toast { -fx-alignment: center; -fx-text-alignment: center; -fx-background-color: -bronze, -deep; -fx-background-insets: 0, 1; -fx-background-radius: 6, 5; -fx-padding: 12 22 12 22; -fx-font-size: 16px; -fx-translate-y: 22; -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.7), 18, 0.1, 0, 6); }
+.toast.good { -fx-background-color: #58c878, #10301a; }
+.toast.bad { -fx-background-color: #e07060, #3a100c; }
+
+.tooltip { -fx-background-color: -bronze, -deep; -fx-background-insets: 0, 1; -fx-background-radius: 4, 3; -fx-text-fill: -text; -fx-font-family: "Georgia"; -fx-font-size: 13px; -fx-padding: 9 12 9 12; }
+
+/* --- Controls --- */
+.text-field { -fx-background-color: -bronze, #160a01; -fx-background-insets: 0, 1; -fx-background-radius: 5, 4; -fx-text-fill: -text; -fx-prompt-text-fill: #b09468; -fx-highlight-fill: -bronze; -fx-padding: 8 12 8 12; }
+.text-field:focused { -fx-background-color: -gold, #160a01; -fx-background-insets: 0, 2; }
+.slider .track { -fx-background-color: #6b4c18, #120700; -fx-background-insets: 0, 1; }
+.slider .thumb { -fx-background-color: -gold; }
+.slider:focused .thumb { -fx-background-color: white, -gold; -fx-background-insets: 0, 2; }
+.check-box .box { -fx-background-color: -bronze, #160a01; -fx-background-insets: 0, 1; }
+.check-box:focused .box { -fx-background-color: -gold, #160a01; -fx-background-insets: 0, 2; }
+.check-box:selected .mark { -fx-background-color: -gold; }
+
+/* --- Start and victory --- */
+.start-shade { -fx-background-color: linear-gradient(to right, rgba(18, 8, 0, 0.97) 0%, rgba(18, 8, 0, 0.92) 42%, rgba(18, 8, 0, 0.35) 100%); }
+.start-form { -fx-padding: 0 0 0 90; }
+.victory { -fx-background-color: radial-gradient(center 50% 45%, radius 75%, #5a3a08, #160a00); -fx-font-size: 18px; }

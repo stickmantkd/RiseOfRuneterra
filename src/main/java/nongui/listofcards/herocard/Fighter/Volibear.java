@@ -1,15 +1,10 @@
 package nongui.listofcards.herocard.Fighter;
 
-import nongui.baseentity.BaseCard;
-import nongui.baseentity.cards.HeroCard.HeroCard;
 import nongui.baseentity.Player;
+import nongui.baseentity.cards.HeroCard.HeroCard;
 import nongui.baseentity.properties.UnitClass;
 import nongui.gamelogic.GameChoice;
-import nongui.gamelogic.GameEngine;
-
-import java.util.ArrayList;
-
-import static nongui.gamelogic.GameEngine.players;
+import nongui.gameutils.GameplayUtils;
 
 /**
  * Represents the "Volibear" Hero Card.
@@ -46,60 +41,9 @@ public class Volibear extends HeroCard {
      */
     @Override
     public void useAbility(Player player) {
-        System.out.println(this.getName() + " uses Thundering Smash!");
+        Player target = GameChoice.selectPlayer(player, GameplayUtils.opponentsWithCards(player), "Choose a player who must DISCARD 2 cards");
+        if (target == null) return;
 
-        // 1. Identify valid targets (Excluding the owner)
-        ArrayList<Player> validTargetsList = new ArrayList<>();
-        for (Player p : players) {
-            if (p != player) {
-                validTargetsList.add(p);
-            }
-        }
-
-        if (validTargetsList.isEmpty()) {
-            System.out.println("No other players available to target!");
-            return;
-        }
-
-        Player[] validTargetsArray = validTargetsList.toArray(new Player[0]);
-
-        // 2. Select Target Player
-        System.out.println(player.getName() + ", choose a player to discard 2 cards:");
-        int targetIndex = GameChoice.selectPlayer(validTargetsArray);
-
-        // Handle potential UI cancellation
-        if (targetIndex == -1) {
-            System.out.println("Thundering Smash canceled.");
-            return;
-        }
-
-        Player targetPlayer = validTargetsArray[targetIndex];
-        System.out.println("⚡ " + targetPlayer.getName() + " is targeted by the storm!");
-
-        // 3. Forced Discard Phase (2 cards)
-
-        for (int i = 0; i < 2; i++) {
-            if (targetPlayer.handIsEmpty()) {
-                System.out.println(targetPlayer.getName() + " has no more cards in hand!");
-                break;
-            }
-
-            System.out.println(targetPlayer.getName() + ", please select a card to DISCARD (" + (i + 1) + "/2):");
-            int cardIndex = GameChoice.selectCardsInHand(targetPlayer);
-
-            if (cardIndex != -1) {
-                // Ensure the card is removed and sent to the discard pile
-                BaseCard discarded = targetPlayer.getCardsInHand().remove(cardIndex);
-                GameEngine.deck.discardCard(discarded);
-                System.out.println("🗑️ Card discarded: " + discarded.getName());
-            } else {
-                // If the player tries to skip a mandatory discard, force discard the first card
-                BaseCard forcedDiscard = targetPlayer.getCardsInHand().remove(0);
-                GameEngine.deck.discardCard(forcedDiscard);
-                System.out.println("⚠️ Selection skipped. Auto-discarded: " + forcedDiscard.getName());
-            }
-        }
-
-        try { gui.BoardView.refresh(); } catch (Exception e) {}
+        GameplayUtils.discardCards(target, 2, "Thundering Smash");
     }
 }

@@ -1,17 +1,10 @@
 package nongui.listofcards.herocard.Tank;
 
-import nongui.baseentity.BaseCard;
+import nongui.baseentity.Player;
 import nongui.baseentity.cards.HeroCard.HeroCard;
 import nongui.baseentity.cards.ModifierCard.ModifierCard;
-import nongui.baseentity.Player;
 import nongui.baseentity.properties.UnitClass;
-import nongui.gamelogic.GameEngine;
-import javafx.scene.control.Alert;
-import javafx.scene.control.ChoiceDialog;
-
-import java.util.List;
-import java.util.Optional;
-import java.util.stream.Collectors;
+import nongui.gameutils.GameplayUtils;
 
 /**
  * Represents the "Nautilus" Hero Card.
@@ -49,61 +42,6 @@ public class Nautilus extends HeroCard {
      */
     @Override
     public void useAbility(Player player) {
-        System.out.println("⚓ Nautilus uses Dredge Line!");
-
-        // 1. Fetch and filter discard pile for Modifiers
-        List<BaseCard> availableModifiers = GameEngine.deck.getDiscardPile().stream()
-                .filter(card -> card instanceof ModifierCard)
-                .collect(Collectors.toList());
-
-        // 2. Empty state handling
-        if (availableModifiers.isEmpty()) {
-            System.out.println("🌊 The depths are empty... (No Modifier cards in discard pile)");
-            Alert alert = new Alert(
-                    Alert.AlertType.INFORMATION,
-                    "No Modifier cards found in the discard pile!",
-                    javafx.scene.control.ButtonType.OK
-            );
-            alert.setTitle("Dredge Line");
-            alert.setHeaderText(null);
-            alert.showAndWait();
-            return;
-        }
-
-        // 3. UI Setup for selection
-        List<String> options = availableModifiers.stream()
-                .map(BaseCard::getName)
-                .collect(Collectors.toList());
-
-        ChoiceDialog<String> dialog = new ChoiceDialog<>(options.get(0), options);
-        dialog.setTitle("Nautilus Ability: Dredge Line");
-        dialog.setHeaderText("Select a Modifier card to retrieve from the depths");
-        dialog.setContentText("Choose your card:");
-
-        Optional<String> result = dialog.showAndWait();
-
-        // 4. Data Transfer logic
-
-        if (result.isPresent()) {
-            String selectedName = result.get();
-
-            BaseCard pickedCard = availableModifiers.stream()
-                    .filter(c -> c.getName().equals(selectedName))
-                    .findFirst()
-                    .orElse(null);
-
-            if (pickedCard != null) {
-                // Transfer card
-                GameEngine.deck.getDiscardPile().remove(pickedCard);
-                player.addCardToHand(pickedCard);
-
-                System.out.println("⚓ Nautilus dragged " + pickedCard.getName() + " back to surface!");
-
-                // Synchronize View
-                try {
-                    gui.BoardView.refresh();
-                } catch (Exception e) {}
-            }
-        }
+        GameplayUtils.recoverFromDiscard(player, ModifierCard.class, "Dredge Line", "Choose a Modifier card to take back");
     }
 }

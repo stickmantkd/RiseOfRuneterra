@@ -1,5 +1,6 @@
 package nongui.listofcards.herocard.Tank;
 
+import nongui.gamelogic.GameEngine;
 import nongui.baseentity.cards.HeroCard.HeroCard;
 import nongui.baseentity.Player;
 import nongui.baseentity.properties.UnitClass;
@@ -41,15 +42,11 @@ public class Braum extends HeroCard {
      */
     @Override
     public void useAbility(Player player) {
-        System.out.println("🛡️ " + this.getName() + " uses Unbreakable! Stand behind him!");
-        System.out.println("✨ " + player.getName() + "'s cards cannot be challenged for the rest of this turn.");
 
         // Activates the protective state
         player.setUnchallengeable(true);
 
         // Refresh GUI to potentially show a shield icon or effect
-        try {
-            gui.BoardView.refresh();
-        } catch (Exception e) {}
+        GameEngine.ui().refresh();
     }
 }

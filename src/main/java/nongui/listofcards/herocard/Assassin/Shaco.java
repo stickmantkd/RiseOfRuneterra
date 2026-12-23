@@ -1,13 +1,11 @@
 package nongui.listofcards.herocard.Assassin;
 
-import nongui.baseentity.cards.HeroCard.HeroCard;
 import nongui.baseentity.Player;
+import nongui.baseentity.cards.HeroCard.HeroCard;
 import nongui.baseentity.properties.UnitClass;
 import nongui.gamelogic.GameChoice;
-
-import java.util.ArrayList;
-
-import static nongui.gamelogic.GameEngine.players;
+import nongui.gamelogic.GameEngine;
+import nongui.gameutils.GameplayUtils;
 
 /**
  * Represents the "Shaco" Hero Card.
@@ -47,64 +45,17 @@ public class Shaco extends HeroCard {
      */
     @Override
     public void useAbility(Player player) {
-        System.out.println(this.getName() + " uses Hallucinate! (STEAL a Hero)");
-
-        // 1. Check if the owner's board has space for a new hero
-        boolean hasSpace = false;
-        for (HeroCard h : player.getOwnedHero()) {
-            if (h == null) {
-                hasSpace = true;
-                break;
-            }
-        }
-
-        if (!hasSpace) {
-            System.out.println(player.getName() + "'s party is full! You cannot steal any more heroes.");
+        if (!player.hasHeroSpace()) {
+            GameEngine.ui().showMessage("Hallucinate", "Your party is full, so no Hero can be stolen.");
             return;
         }
 
-        // 2. Find valid targets (Opponents with at least one hero)
-        ArrayList<Player> validTargetsList = new ArrayList<>();
-        for (Player p : players) {
-            if (p != player && !p.boardIsEmpty()) {
-                validTargetsList.add(p);
-            }
-        }
+        Player target = GameChoice.selectPlayer(player, GameplayUtils.opponentsWithHeroes(player), "Choose a player to STEAL a Hero from");
+        if (target == null) return;
 
-        if (validTargetsList.isEmpty()) {
-            System.out.println("No other players have heroes available to STEAL!");
-            return;
-        }
+        int heroIndex = GameChoice.selectHeroCard(player, target, "Choose a Hero to STEAL");
+        if (heroIndex == -1) return;
 
-        Player[] validTargetsArray = validTargetsList.toArray(new Player[0]);
-
-        // 3. Select Target Player
-        System.out.println(player.getName() + ", choose a player to STEAL a Hero from:");
-        int targetIndex = GameChoice.selectPlayer(validTargetsArray);
-        Player targetPlayer = validTargetsArray[targetIndex];
-
-        // 4. Select Target Hero from the opponent's board
-        System.out.println("Select a hero from " + targetPlayer.getName() + "'s board to STEAL:");
-        int heroIndex = GameChoice.selectHeroCard(targetPlayer);
-
-        // Fetch card reference before removal
-        HeroCard stolenHero = targetPlayer.getHeroCard(heroIndex);
-
-        // 5. Remove hero from opponent's board
-        targetPlayer.removeHeroCard(heroIndex);
-
-        // 6. Transfer to owner's board (fill first available null slot)
-        for (int i = 0; i < player.getOwnedHero().length; i++) {
-            if (player.getOwnedHero()[i] == null) {
-                player.getOwnedHero()[i] = stolenHero;
-                stolenHero.setOwner(player); // 🛠️ Essential: Update card's new owner reference
-                break;
-            }
-        }
-
-        System.out.println("SUCCESS! " + player.getName() + " stole " + stolenHero.getName() + " from " + targetPlayer.getName() + "!");
-
-        // Refresh GUI if necessary
-        try { gui.BoardView.refresh(); } catch (Exception e) {}
+        GameplayUtils.stealHero(player, target, heroIndex);
     }
 }

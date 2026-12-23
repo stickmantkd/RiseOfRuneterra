@@ -1,13 +1,13 @@
 package nongui.baseentity.cards.Itemcard;
 
-import nongui.baseentity.cards.HeroCard.HeroCard;
 import nongui.baseentity.ActionCard;
 import nongui.baseentity.Player;
+import nongui.baseentity.cards.HeroCard.HeroCard;
 import nongui.baseentity.properties.UnitClass;
-
-import static nongui.gamelogic.GameChoice.selectHeroCard;
-import static nongui.gamelogic.GameChoice.selectPlayer;
-import static nongui.gamelogic.GameEngine.players;
+import nongui.gamelogic.GameChoice;
+import nongui.gamelogic.GameEngine;
+import nongui.gamelogic.GameEvent;
+import nongui.gameutils.GameplayUtils;
 
 /**
  * An abstract base class representing an Item Card in the game.
@@ -45,77 +45,30 @@ public abstract class ItemCard extends ActionCard {
      */
     @Override
     public boolean playCard(Player player) {
-        // 1. Select player
-        int selectedPlayerNumber = selectPlayer(players);
+        Player target = GameChoice.selectPlayer(player, GameplayUtils.playersWithHeroes(), "Choose whose Hero gets " + getName());
+        if (target == null) return false;
 
-        // Handle cancel
-        if (selectedPlayerNumber == -1) {
-            System.out.println(">>> Action Canceled. <<<");
+        int heroIndex = GameChoice.selectHeroCard(player, target, "Choose a Hero to equip");
+        if (heroIndex == -1) return false;
+
+        HeroCard hero = target.getHeroCard(heroIndex);
+        if (!hero.equipItem(this)) {
+            GameEngine.ui().showMessage(getName(), hero.getName() + " already has an Item.");
             return false;
         }
 
-        Player selectedPlayer = players[selectedPlayerNumber];
+        GameEngine.ui().onEvent(GameEvent.ITEM_EQUIPPED);
 
-        // Prevent error if target player has no heroes
-        if (selectedPlayer.boardIsEmpty()) {
-            System.out.println(">>> " + selectedPlayer.getName() +
-                    " has no heroes on the board to equip this item! <<<");
-            return false;
-        }
-
-        // 2. Select hero
-        int selectedHeroNumber = selectHeroCard(selectedPlayer);
-
-        // Handle cancel
-        if (selectedHeroNumber == -1) {
-            System.out.println(">>> Action Canceled. <<<");
-            return false;
-        }
-
-        HeroCard selectedHero = null;
-        try {
-            // Get hero (index may be 0-based)
-            selectedHero = selectedPlayer.getHeroCard(selectedHeroNumber);
-        } catch (IndexOutOfBoundsException e) {
-            try {
-                // Retry if index is 1-based
-                selectedHero = selectedPlayer.getHeroCard(selectedHeroNumber - 1);
-            } catch (Exception ex) {
-                System.out.println(">>> System Error: Cannot find selected hero. <<<");
-                return false;
-            }
-        }
-
-        if (selectedHero == null) {
-            return false;
-        }
-
-        // Assassin leader bonus: draw a card
+        // Assassin leader bonus: only after the Item is really equipped.
         if (player.getOwnedLeader().getUnitClass() == UnitClass.Assassin) {
             player.drawRandomCard();
         }
-
-        // 3. Equip item to hero
-        return selectedHero.equipItem(this);
+        return true;
     }
 
-    // ==========================================
-    // Abstract Event Handlers
-    // ==========================================
-
-    /**
-     * Triggered immediately when this item is successfully equipped to a hero.
-     * Subclasses must define the specific stats or effects applied.
-     *
-     * @param hero The hero equipping the item.
-     */
+    /** Called when this Item is equipped to a Hero. */
     public abstract void onEquip(HeroCard hero);
 
-    /**
-     * Triggered when this item is removed or unequipped from a hero.
-     * Subclasses must define how to revert the stats or effects.
-     *
-     * @param hero The hero unequipping the item.
-     */
+    /** Called when this Item leaves a Hero. */
     public abstract void onUnEquip(HeroCard hero);
 }

@@ -1,7 +1,8 @@
 gui
 gui.board
-gui.board.field
 gui.card
+gui.dialog
+gui.screen
 nongui.baseentity
 nongui.baseentity.cards.ChallengeCard
 nongui.baseentity.cards.HeroCard

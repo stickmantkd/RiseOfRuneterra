@@ -1,125 +1,149 @@
 package nongui.gameutils;
 
+import nongui.baseentity.BaseCard;
 import nongui.baseentity.Objective;
 import nongui.baseentity.Player;
 import nongui.baseentity.cards.HeroCard.HeroCard;
-import javafx.scene.control.ChoiceDialog;
+import nongui.baseentity.cards.Itemcard.ItemCard;
+import nongui.gamelogic.GameChoice;
+import nongui.gamelogic.GameEngine;
+import nongui.gamelogic.GameEvent;
 
 import java.util.ArrayList;
 import java.util.List;
 
-import static nongui.gamelogic.GameEngine.objectiveDeck;
-import static nongui.gamelogic.GameEngine.objectives;
-import static nongui.gameutils.DiceUtils.getRoll;
 import static nongui.gameutils.GenerationsUtils.drawObjective;
 
 /**
- * Utility class providing logic for specific gameplay actions
- * such as sacrificing heroes, rotating board objectives, and basic dice challenges.
+ * Shared card effects: discarding, destroying, stealing and recovering cards.
  */
-public class GameplayUtils {
+public final class GameplayUtils {
+
+    private GameplayUtils() {}
 
     // ==========================================
-    // Sacrifice & Destroy Logic
+    // Finding Targets
     // ==========================================
 
-    /**
-     * Forces a player to choose and sacrifice (destroy) a specified number of heroes from their board.
-     * Includes a fail-safe that automatically sacrifices the first hero if the dialog is closed.
-     * * @param player The player who must sacrifice heroes.
-     * @param number The number of heroes to be destroyed.
-     */
-    public static void SacrificeHero(Player player, int number) {
-        for (int i = 0; i < number; ++i) {
-            if (player.boardIsEmpty()) {
-                break; // stop if no heroes left
-            }
-
-            // สร้าง List ของชื่อเพื่อแสดงผล และ List ของ index เพื่ออ้างอิงกลับ
-            List<String> options = new ArrayList<>();
-            List<Integer> validIndices = new ArrayList<>();
-
-            for (int j = 0; j < player.getOwnedHero().length; j++) {
-                HeroCard hero = player.getHeroCard(j);
-                if (hero != null) {
-                    options.add(hero.getName()); // ใส่แค่ชื่อฮีโร่เพียวๆ เลย
-                    validIndices.add(j); // เก็บตำแหน่ง (Index) ไว้
-                }
-            }
-
-            // Show choice dialog
-            ChoiceDialog<String> dialog = new ChoiceDialog<>(options.get(0), options);
-            dialog.setTitle("Sacrifice Hero");
-            dialog.setHeaderText(player.getName() + " - You MUST sacrifice a hero!");
-            dialog.setContentText("Select a hero to DESTROY:");
-
-            // ดักรอผลลัพธ์
-            String result = dialog.showAndWait().orElse(null);
-
-            // ถ้าผู้เล่นกดปิดหน้าต่าง (พยายามหนี) บังคับลบตัวแรกสุดไปเลย เพื่อป้องกันเกมค้าง!
-            int indexToRemove = validIndices.get(0);
-
-            if (result != null) {
-                // หาว่าชื่อที่เลือก ตรงกับ Index ไหนในกระดาน
-                for (int j = 0; j < options.size(); j++) {
-                    if (options.get(j).equals(result)) {
-                        indexToRemove = validIndices.get(j);
-                        break;
-                    }
-                }
-            }
-
-            // ทำลายฮีโร่
-            player.removeHeroCard(indexToRemove);
-            System.out.println(player.getName() + " sacrificed a hero.");
-
-            // 🛠️ บังคับอัปเดตหน้าจอทันทีหลังจากลบการ์ด! (สำคัญมาก)
-            try {
-                gui.BoardView.refresh();
-            } catch (Exception e) {
-                // ignore if GUI not running
-            }
+    /** All players who have at least one Hero. */
+    public static List<Player> playersWithHeroes() {
+        List<Player> result = new ArrayList<>();
+        for (Player p : GameEngine.players) {
+            if (!p.boardIsEmpty()) result.add(p);
         }
+        return result;
+    }
+
+    /** All other players who have at least one Hero. */
+    public static List<Player> opponentsWithHeroes(Player player) {
+        List<Player> result = playersWithHeroes();
+        result.remove(player);
+        return result;
+    }
+
+    /** All other players who have at least one card in hand. */
+    public static List<Player> opponentsWithCards(Player player) {
+        List<Player> result = new ArrayList<>();
+        for (Player p : GameEngine.players) {
+            if (p != player && !p.handIsEmpty()) result.add(p);
+        }
+        return result;
     }
 
     // ==========================================
-    // Board Management Logic
+    // Moving Cards
     // ==========================================
 
     /**
-     * Replaces an objective card at a specific slot on the board with a new one from the deck.
-     * * @param objectiveIndex The index (0-2) of the objective to be rotated.
+     * Makes a player discard cards. This is mandatory, so cancelling discards the first card.
+     *
+     * @param reason The card or objective that caused the discard.
      */
-    public static void rotateObjective(int objectiveIndex) {
-        if (objectiveDeck.isDeckEmpty()) {
-            System.out.println("No objectives left to rotate!");
+    public static void discardCards(Player player, int count, String reason) {
+        for (int i = 0; i < count && !player.handIsEmpty(); i++) {
+            int choice = GameChoice.selectCard(player, reason,
+                    "Choose a card to discard (" + (i + 1) + " of " + count + ")", player.getCardsInHand(), true);
+            GameEngine.deck.discardCard(player.getCardInHand(Math.max(choice, 0)));
+            GameEngine.ui().onEvent(GameEvent.CARD_DISCARDED);
+        }
+        GameEngine.ui().refresh();
+    }
+
+    /**
+     * Makes a player destroy their own Heroes. This is mandatory, so cancelling picks the first Hero.
+     *
+     * @param reason The card or objective that caused the sacrifice.
+     */
+    public static void sacrificeHero(Player player, int count, String reason) {
+        for (int i = 0; i < count && !player.boardIsEmpty(); i++) {
+            int slot = GameChoice.selectHeroCard(player, player, reason + ": choose a Hero to sacrifice", true);
+            for (int j = 0; slot == -1; j++) {
+                if (player.getHeroCard(j) != null) slot = j;
+            }
+            destroyHero(player, slot);
+        }
+    }
+
+    /** Sends a Hero, and any Item it holds, to the discard pile. */
+    public static void destroyHero(Player owner, int slot) {
+        HeroCard hero = owner.getHeroCard(slot);
+        if (hero == null) return;
+
+        ItemCard item = hero.getItem();
+        if (item != null) {
+            hero.unEquipItem();
+            GameEngine.deck.discardCard(item);
+        }
+        owner.removeHeroCard(slot);
+
+        // Reset the card so it is fresh if it is drawn again.
+        hero.setOwner(null);
+        hero.setCanUseAbility(true);
+        GameEngine.deck.discardCard(hero);
+        GameEngine.ui().onEvent(GameEvent.HERO_DESTROYED);
+        GameEngine.ui().showStatus(owner.getName() + " lost " + hero.getName() + ".");
+        GameEngine.ui().refresh();
+    }
+
+    /** Moves a Hero, with its Item, into the thief's party. Does nothing if the party is full. */
+    public static void stealHero(Player thief, Player victim, int slot) {
+        HeroCard hero = victim.getHeroCard(slot);
+        if (hero == null || !thief.hasHeroSpace()) return;
+
+        victim.removeHeroCard(slot);
+        thief.addHeroCard(hero);
+        hero.setOwner(thief);
+        GameEngine.ui().onEvent(GameEvent.HERO_STOLEN);
+        GameEngine.ui().showStatus(thief.getName() + " took " + hero.getName() + " from " + victim.getName() + ".");
+        GameEngine.ui().refresh();
+    }
+
+    /** Lets a player take one card of the given type back from the discard pile. */
+    public static void recoverFromDiscard(Player player, Class<? extends BaseCard> type, String title, String message) {
+        List<BaseCard> options = new ArrayList<>();
+        for (BaseCard card : GameEngine.deck.getDiscardPile()) {
+            if (type.isInstance(card)) options.add(card);
+        }
+        if (options.isEmpty()) {
+            GameEngine.ui().showMessage(title, "The discard pile has no matching card.");
             return;
         }
 
-        Objective newObjective = drawObjective();
-        objectives[objectiveIndex] = newObjective;
+        int choice = GameChoice.selectCard(player, title, message, options);
+        if (choice == -1) return;
 
-        System.out.println("Objective at slot " + objectiveIndex + " rotated to: " + newObjective.getName());
+        GameEngine.deck.getDiscardPile().remove(options.get(choice));
+        player.addCardToHand(options.get(choice));
+        GameEngine.ui().refresh();
     }
 
     // ==========================================
-    // Challenge Logic
+    // Objectives
     // ==========================================
 
-    /**
-     * Executes a simple 2d6 dice duel between two parties until a winner is determined.
-     * Typically used for internal game mechanics that require a tie-breaker.
-     * * @return true if the "User" (first roller) wins, false if the opponent wins.
-     */
-    public static boolean beginChallenge() {
-        int userRoll = 0, oppRoll = 0;
-
-        // Keep rolling until different results (Sudden Death)
-        while (userRoll == oppRoll) {
-            userRoll = getRoll();
-            oppRoll = getRoll();
-        }
-
-        return userRoll > oppRoll;
+    /** Replaces a completed objective. The slot stays empty once the objective deck runs out. */
+    public static void rotateObjective(int slot) {
+        Objective next = drawObjective();
+        GameEngine.objectives[slot] = next;
     }
 }

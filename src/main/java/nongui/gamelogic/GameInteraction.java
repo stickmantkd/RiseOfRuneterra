@@ -1,0 +1,83 @@
+package nongui.gamelogic;
+
+import nongui.baseentity.BaseCard;
+import nongui.baseentity.Player;
+import nongui.baseentity.cards.ModifierCard.ModifierCard;
+
+import java.util.List;
+
+/**
+ * Everything the game rules need from the outside world: decisions made by a
+ * player, and events worth showing.
+ * <p>
+ * The rules only talk to this interface, so they run the same way behind the
+ * JavaFX board, in automated tests, or with any other kind of player.
+ */
+public interface GameInteraction {
+
+    // --- Decisions ---
+
+    /**
+     * Asks a player to pick one option.
+     *
+     * @return The index of the chosen option, or -1 if the player cancelled.
+     */
+    int choose(Player chooser, String title, String message, List<String> options);
+
+    /**
+     * Asks a player to pick one card. Falls back to a plain list of names.
+     *
+     * @param required true if the player may not decline.
+     * @return The index of the chosen card, or -1 if the player cancelled.
+     */
+    default int chooseCard(Player chooser, String title, String message, List<? extends BaseCard> cards, boolean required) {
+        return choose(chooser, title, message, cards.stream().map(BaseCard::getName).toList());
+    }
+
+    /** Asks a yes or no question. */
+    boolean confirm(Player player, String title, String message);
+
+    /** Asks whether a player wants to spend a Challenge card. */
+    boolean confirmChallenge(Player challenger, Player challenged, BaseCard card);
+
+    /**
+     * Asks a player for a Modifier card to use on a roll.
+     *
+     * @return The card's index in the acting player's hand, or -1 to pass.
+     */
+    int chooseModifier(Player acting, Player target);
+
+    /**
+     * Asks which side of a Modifier card to use.
+     *
+     * @return 0 for the positive effect, 1 for the negative effect, or -1 if cancelled.
+     */
+    int chooseModifierEffect(Player acting, ModifierCard modifier);
+
+    // --- Events ---
+
+    void showChallenge(Player challenger, Player challenged, BaseCard card);
+
+    void showChallengeResult(boolean success, Player challenger, String message);
+
+    /**
+     * Shows two dice, before any Modifier cards are played.
+     *
+     * @param purpose What the roll is for, such as a Hero's name.
+     * @param target  The total needed, or 0 if the roll has no fixed target.
+     */
+    void showRoll(Player roller, String purpose, int dice1, int dice2, String breakdown, int total, int target);
+
+    /** Shows whether a roll succeeded, after all Modifier cards. */
+    void showRollResult(Player roller, String purpose, int total, int target, boolean success);
+
+    void showMessage(String title, String message);
+
+    void showStatus(String message);
+
+    /** Reports a game event, for sounds and animations. */
+    default void onEvent(GameEvent event) { }
+
+    /** Called when the visible game state has changed. */
+    void refresh();
+}

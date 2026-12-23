@@ -26,5 +26,11 @@ public enum UnitClass {
     Support,
 
     /** A highly durable class designed to absorb damage and protect the team. */
-    Tank
+    Tank;
+
+    /** The name shown to players. */
+    @Override
+    public String toString() {
+        return this == Maskman ? "Marksman" : name();
+    }
 }

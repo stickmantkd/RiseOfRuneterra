@@ -2,6 +2,8 @@ package nongui.baseentity.cards.MagicCard;
 
 import nongui.baseentity.ActionCard;
 import nongui.baseentity.Player;
+import nongui.baseentity.properties.UnitClass;
+import nongui.gamelogic.GameEngine;
 
 /**
  * An abstract base class representing a Magic Card in the game.
@@ -31,12 +33,33 @@ public abstract class MagicCard extends ActionCard {
     // ==========================================
 
     /**
-     * Executes the specific effect of the magic card when played by a player.
-     * Subclasses must implement this method to define the spell's unique behavior.
+     * Casts the spell, then sends it to the discard pile and applies the Mage leader bonus.
      *
-     * @param player The player casting the magic card.
-     * @return true if the spell was successfully cast and resolved, false if canceled or blocked.
+     * @param player The player casting the spell.
+     * @return true if the spell was cast, false if it failed or was cancelled.
      */
     @Override
-    public abstract boolean playCard(Player player);
+    public final boolean playCard(Player player) {
+        if (!cast(player)) return false;
+
+        GameEngine.deck.discardCard(this);
+        if (player.getOwnedLeader().getUnitClass() == UnitClass.Mage) {
+            player.drawRandomCard();
+            GameEngine.ui().showStatus("Mage Leader: Magic used! Drawing an extra card.");
+        }
+        return true;
+    }
+
+    /**
+     * Applies the spell's own effect.
+     *
+     * @return true if it took effect, false if nothing was paid or changed.
+     */
+    protected abstract boolean cast(Player player);
+
+    /** Tells the player why the spell cannot be cast. Always returns false. */
+    protected final boolean fail(String reason) {
+        GameEngine.ui().showMessage(getName(), reason);
+        return false;
+    }
 }

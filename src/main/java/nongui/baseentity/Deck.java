@@ -59,9 +59,14 @@ public class Deck {
 
     /**
      * Shuffles the deck and draws the top card.
-     * @return The drawn BaseCard, or null if the deck is empty.
+     * @return The drawn BaseCard, or null if the deck and discard pile are both empty.
      */
     public BaseCard drawCard() {
+        // An empty deck is refilled from the discard pile.
+        if (gameDeck.isEmpty()) {
+            gameDeck.addAll(discardPile);
+            discardPile.clear();
+        }
         if (gameDeck.isEmpty()) {
             return null;
         }
@@ -118,9 +123,10 @@ public class Deck {
     }
 
     /**
-     * Clears all cards from the discard pile.
+     * Removes every card from the deck and the discard pile.
      */
-    public void clearDiscardPile() {
+    public void clear() {
+        gameDeck.clear();
         discardPile.clear();
     }
 }

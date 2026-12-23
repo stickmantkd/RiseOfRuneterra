@@ -1,15 +1,14 @@
 package nongui.listofcards.herocard.Support;
 
 import nongui.baseentity.BaseCard;
-import nongui.baseentity.cards.HeroCard.HeroCard;
 import nongui.baseentity.Player;
+import nongui.baseentity.cards.HeroCard.HeroCard;
 import nongui.baseentity.properties.UnitClass;
 import nongui.gamelogic.GameChoice;
-import javafx.collections.ObservableList;
-
+import nongui.gamelogic.GameEngine;
 import java.util.ArrayList;
-
-import static nongui.gamelogic.GameEngine.players;
+import java.util.List;
+import javafx.collections.ObservableList;
 
 /**
  * Represents the "Tahm Kench" Hero Card.
@@ -42,52 +41,15 @@ public class TahmKench extends HeroCard {
      */
     @Override
     public void useAbility(Player player) {
-        System.out.println("🐸 " + this.getName() + " invites you to a bargain... (Trade Hands)");
+        List<Player> others = new ArrayList<>(List.of(GameEngine.players));
+        others.remove(player);
 
-        // 1. Filter valid targets (excluding self)
-        ArrayList<Player> validTargetsList = new ArrayList<>();
-        for (Player p : players) {
-            if (p != player) {
-                validTargetsList.add(p);
-            }
-        }
-
-        if (validTargetsList.isEmpty()) {
-            System.out.println("No other players available to trade hands with!");
-            return;
-        }
-
-        Player[] validTargetsArray = validTargetsList.toArray(new Player[0]);
-
-        // 2. Select the target player
-        System.out.println(player.getName() + ", choose a player to TRADE hands with:");
-        int targetIndex = GameChoice.selectPlayer(validTargetsArray);
-
-        // Fail-safe for UI cancel
-        if (targetIndex == -1) {
-            System.out.println("The bargain was refused. (Action canceled)");
-            return;
-        }
-
-        Player targetPlayer = validTargetsArray[targetIndex];
-
-        // 3. Capture hand references
+        Player target = GameChoice.selectPlayer(player, others, "Choose a player to TRADE hands with");
+        if (target == null) return;
 
         ObservableList<BaseCard> myHand = player.getCardsInHand();
-        ObservableList<BaseCard> targetHand = targetPlayer.getCardsInHand();
-
-        // 4. Perform the swap
-        // Note: Ensure your Player class handles setCardsInHand correctly to update UI listeners
-        player.setCardsInHand(targetHand);
-        targetPlayer.setCardsInHand(myHand);
-
-        System.out.println("🤝 SUCCESS! " + player.getName() + " and " + targetPlayer.getName() + " have traded their hands!");
-        System.out.println(player.getName() + " now has " + player.getCardsInHand().size() + " cards.");
-        System.out.println(targetPlayer.getName() + " now has " + targetPlayer.getCardsInHand().size() + " cards.");
-
-        // Sync GUI to reflect the new hands for both players
-        try {
-            gui.BoardView.refresh();
-        } catch (Exception e) {}
+        player.setCardsInHand(target.getCardsInHand());
+        target.setCardsInHand(myHand);
+        GameEngine.ui().refresh();
     }
 }

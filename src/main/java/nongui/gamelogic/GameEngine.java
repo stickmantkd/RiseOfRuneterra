@@ -3,7 +3,8 @@ package nongui.gamelogic;
 import nongui.baseentity.*;
 import nongui.baseentity.cards.HeroCard.HeroCard;
 import nongui.listofcards.itemcard.CurseItem.AbyssalMask;
-import gui.BoardView;
+
+import java.util.Arrays;
 
 import static nongui.gamelogic.GameSetup.*;
 
@@ -26,6 +27,13 @@ public class GameEngine {
     private static int currentPlayerIndex = 0;
     private static boolean isGameActive = false;
 
+    /** Where decisions come from and events are shown. Headless unless the GUI sets it. */
+    private static GameInteraction interaction = new HeadlessInteraction();
+
+    public static GameInteraction ui() { return interaction; }
+
+    public static void setInteraction(GameInteraction newInteraction) { interaction = newInteraction; }
+
     // ==========================================
     // Initialization
     // ==========================================
@@ -35,6 +43,12 @@ public class GameEngine {
      * Sets up players, decks, objectives, and assigns the first turn.
      */
     public static void reStartGame() {
+        // Clear everything left over from a previous game
+        isGameActive = false;
+        deck.clear();
+        objectiveDeck.getObjectiveDeck().clear();
+        Arrays.fill(objectives, null);
+
         // Create players and objectives
         initializeDeck();
         initializePlayer();
@@ -45,9 +59,9 @@ public class GameEngine {
         isGameActive = true;
 
         // Refresh GUI board
-        safeRefresh();
+        ui().refresh();
 
-        System.out.println("Game started! " + getCurrentPlayer().getName() + " begins.");
+        ui().showStatus("A new game begins.");
     }
 
     // ==========================================
@@ -102,21 +116,19 @@ public class GameEngine {
         Player current = getCurrentPlayer();
 
         if (current.isWinning()) {
-            System.out.println(current.getName() + " Wins!");
+            ui().showStatus(current.getName() + " wins!");
             isGameActive = false;
             return;
         }
+
+        // Bonuses that last "until the end of your turn" stop here.
+        current.setRollBonus(0);
+        current.setUnchallengeable(false);
 
         currentPlayerIndex = (currentPlayerIndex + 1) % players.length;
 
         Player next = getCurrentPlayer();
         next.refillActionPoint();
-
-        // 🛡️ RESET บัฟ Braum เมื่อเริ่มเทิร์นใหม่
-        next.setUnchallengeable(false);
-
-        // 🔨 Reset บัฟ Ornn
-        next.setRollBonus(0);
 
         for (HeroCard hero : next.getOwnedHero()) {
             if (hero != null) {
@@ -129,8 +141,9 @@ public class GameEngine {
             }
         }
 
-        System.out.println("=== " + next.getName() + "'s Turn ===");
-        safeRefresh();
+        ui().showStatus(next.getName() + "'s turn.");
+        ui().onEvent(GameEvent.TURN_STARTED);
+        ui().refresh();
     }
 
     // ==========================================
@@ -146,15 +159,14 @@ public class GameEngine {
         if (!isGameActive) return;
 
         if (player.getActionPoint() < 1) {
-            System.out.println(player.getName() + " has no action points left!");
             return;
         }
 
         player.drawRandomCard();
         player.decreaseActionPoint(1);
 
-        System.out.println(player.getName() + " drew a card.");
-        safeRefresh();
+        ui().showStatus(player.getName() + " drew a card.");
+        ui().refresh();
     }
 
     /**
@@ -167,36 +179,33 @@ public class GameEngine {
         if (!isGameActive) return;
         if (player.handIsEmpty()) return;
         if (player.getActionPoint() < 1) {
-            System.out.println(player.getName() + " has no action points left!");
             return;
         }
 
-        BaseCard selectedCard = player.getCardInHand(handIndex);
-
-        if (!(selectedCard instanceof ActionCard)) {
-            System.out.println("Invalid action: You can't play a Trigger card.");
-            player.addCardToHand(selectedCard); // put back
+        // Check first, so an unplayable card never leaves the hand.
+        BaseCard selectedCard = player.getCardsInHand().get(handIndex);
+        if (!(selectedCard instanceof ActionCard actionCard)) {
+            ui().showMessage("Can't play that", selectedCard.getName() + " can only be used during a roll or a challenge.");
+            return;
+        }
+        if (selectedCard instanceof HeroCard && !player.hasHeroSpace()) {
+            ui().showMessage("Party full", "You already have " + player.getOwnedHero().length + " Heroes.");
             return;
         }
 
-        ActionCard actionCard;
-        actionCard = (ActionCard) selectedCard;
+        player.removeCardFromHand(selectedCard);
+        ui().onEvent(GameEvent.CARD_PLAYED);
         boolean success = actionCard.playCard(player);
 
-        if (!success) {
-            if (selectedCard instanceof HeroCard) {
-                System.out.println("Play blocked by challenge. Card discarded.");
-                player.decreaseActionPoint(1);
-            } else {
-                player.addCardToHand(selectedCard);
-                System.out.println("Play failed, card returned to hand.");
-            }
-        } else {
+        if (success || selectedCard instanceof HeroCard) {
+            // A Hero that lost a challenge is discarded, but still costs the action.
+            if (success) ui().showStatus(player.getName() + " played " + selectedCard.getName() + ".");
             player.decreaseActionPoint(1);
-            System.out.println(player.getName() + " played " + selectedCard.getName());
+        } else {
+            player.addCardToHand(selectedCard);
         }
 
-        safeRefresh();
+        ui().refresh();
     }
 
     /**
@@ -209,24 +218,22 @@ public class GameEngine {
         if (!isGameActive) return;
 
         if (player.getActionPoint() < 1) {
-            System.out.println(player.getName() + " has no action points left!");
             return;
         }
 
         HeroCard hero = player.getHeroCard(heroIndex);
         if (hero == null) {
-            System.out.println("Invalid action: No Hero at this slot");
             return;
         }
 
         if (!hero.tryUseAbility(player)) {
-            System.out.println("Invalid action: Ability on cooldown or failed to cast");
+            ui().showMessage("Ability unavailable", hero.getName() + "'s ability is sealed or was already used this turn.");
             return;
         }
 
         player.decreaseActionPoint(1);
-        System.out.println(player.getName() + " used " + hero.getName() + "'s ability!");
-        safeRefresh();
+        ui().showStatus(player.getName() + " used " + hero.getName() + "'s ability!");
+        ui().refresh();
     }
 
     /**
@@ -239,35 +246,19 @@ public class GameEngine {
         if (!isGameActive) return;
 
         if (player.getActionPoint() < 2) {
-            System.out.println(player.getName() + " has insufficient action points!");
+            ui().showMessage("Not enough action points", "Trying an objective costs 2 action points.");
             return;
         }
 
         // ✅ Attempt objective from the visible objectives array
         Objective objective = objectives[objectiveIndex];
-        if(!objective.tryToComplete(objectiveIndex, player)){
+        if (objective == null || !objective.tryToComplete(objectiveIndex, player)){
             return;
         }
 
         player.decreaseActionPoint(2);
 
-        System.out.println(player.getName() + " attempted objective: " + objective.getName());
-        safeRefresh();
-    }
-
-    // ==========================================
-    // View Synchronization
-    // ==========================================
-
-    /**
-     * Safely triggers a refresh of the GUI BoardView.
-     * Prevents the game logic from crashing if running without a GUI (headless mode).
-     */
-    private static void safeRefresh() {
-        try {
-            BoardView.refresh();
-        } catch (Exception e) {
-            // ignore if GUI not running
-        }
+        ui().showStatus(player.getName() + " attempted objective: " + objective.getName());
+        ui().refresh();
     }
 }

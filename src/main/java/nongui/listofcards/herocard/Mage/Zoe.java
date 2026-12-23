@@ -1,16 +1,11 @@
 package nongui.listofcards.herocard.Mage;
 
 import nongui.baseentity.BaseCard;
+import nongui.baseentity.Player;
 import nongui.baseentity.cards.HeroCard.HeroCard;
 import nongui.baseentity.cards.MagicCard.MagicCard;
-import nongui.baseentity.Player;
 import nongui.baseentity.properties.UnitClass;
-import javafx.scene.control.ChoiceDialog;
-
-import java.util.ArrayList;
-import java.util.List;
-
-import static nongui.gameutils.GenerationsUtils.generateRandomCard;
+import nongui.gamelogic.GameEngine;
 
 /**
  * Represents the "Zoe" Hero Card.
@@ -50,54 +45,19 @@ public class Zoe extends HeroCard {
      */
     @Override
     public void useAbility(Player player) {
-        System.out.println("🌟 " + this.getName() + " uses Spell Thief!");
+        BaseCard drawn = GameEngine.deck.drawCard();
+        if (drawn == null) return;
 
-        // 1. Initial Draw
-        BaseCard drawnCard = generateRandomCard();
-        System.out.println(player.getName() + " drew: " + drawnCard.getName());
-
-        // 2. Type Checking and Branching Logic
-        if (drawnCard instanceof MagicCard) {
-            MagicCard magic = (MagicCard) drawnCard;
-            System.out.println("✨ It's a Magic card! Asking to play immediately...");
-
-            // UI Selection for immediate action
-            List<String> options = new ArrayList<>();
-            options.add("1 : Play it immediately (Free)");
-            options.add("2 : Keep it in hand");
-
-            ChoiceDialog<String> dialog = new ChoiceDialog<>(options.get(0), options);
-            dialog.setTitle("Zoe Ability: Spell Thief");
-            dialog.setHeaderText("You caught a spell: " + magic.getName());
-            dialog.setContentText("Do you want to use it right now?");
-
-            String result = dialog.showAndWait().orElse("2 : Keep it in hand");
-
-            // 3. Handling Choice
-            if (result.startsWith("1")) {
-                boolean played = magic.playCard(player);
-                if (!played) {
-                    player.addCardToHand(drawnCard);
-                    System.out.println("Could not play " + magic.getName() + ". Added to hand instead.");
-                } else {
-                    System.out.println("💥 " + magic.getName() + " was played successfully!");
-                }
-            } else {
-                player.addCardToHand(drawnCard);
-                System.out.println("Kept " + magic.getName() + " in hand for later.");
-            }
-
-            // 4. Bonus Draw (Triggered because the first card was a Magic card)
-            BaseCard secondCard = generateRandomCard();
-            player.addCardToHand(secondCard);
-            System.out.println("🎁 Zoe found an extra gift: " + secondCard.getName());
-
-        } else {
-            // 🛠️ Bug-fix: Ensure non-magic cards are not lost
-            player.addCardToHand(drawnCard);
-            System.out.println(drawnCard.getName() + " is not a Magic card. Added to hand.");
+        if (!(drawn instanceof MagicCard magic)) {
+            player.addCardToHand(drawn);
+            return;
         }
 
-        try { gui.BoardView.refresh(); } catch (Exception e) {}
+        boolean playNow = GameEngine.ui().confirm(player, "Spell Thief", "You drew " + magic.getName() + ". Play it now for free?");
+        if (!playNow || !magic.playCard(player)) {
+            player.addCardToHand(magic);
+        }
+        player.drawRandomCard();
+        GameEngine.ui().refresh();
     }
 }

@@ -5,7 +5,7 @@ import nongui.baseentity.cards.ModifierCard.ModifierCard;
 import nongui.baseentity.Player;
 import nongui.baseentity.properties.UnitClass;
 import nongui.gamelogic.GameEngine;
-import gui.ModifierView;
+import nongui.gamelogic.GameEvent;
 
 import static nongui.gamelogic.GameEngine.players;
 
@@ -44,14 +44,12 @@ public class ModifierUtils {
                     continue;
                 }
 
-                System.out.println("It's " + players[i].getName() + "'s action.");
                 int effect = playModifierCard(i, targetPlayer);
                 roll += effect;
 
                 // Update the target player's roll property immediately for GUI feedback
                 targetPlayer.setCurrentRoll(roll);
 
-                System.out.println("Current roll after modifiers: " + roll);
             }
         }
         return roll;
@@ -86,25 +84,24 @@ public class ModifierUtils {
     private static int playModifierCard(int playerIndex, Player targetPlayer) {
         while (true) {
             Player currentPlayer = players[playerIndex];
-            int modifierIndex = ModifierView.selectModifierCard(currentPlayer, targetPlayer);
+            int modifierIndex = GameEngine.ui().chooseModifier(currentPlayer, targetPlayer);
 
             // -1 represents the "Pass" action in ModifierView
             if (modifierIndex == -1) {
                 confirmPass[playerIndex] = true;
                 return 0;
             } else {
-                BaseCard modifier = currentPlayer.getCardInHand(modifierIndex);
+                BaseCard modifier = currentPlayer.getCardsInHand().get(modifierIndex);
+                if (!(modifier instanceof ModifierCard modifierCard)) continue;
 
-                if (!(modifier instanceof ModifierCard)) {
-                    System.out.println("Invalid action: that was not a Modifier Card.");
-                    continue;
-                }
-
-                int effect = ((ModifierCard) modifier).useModifier();
+                // Cancelling the effect returns to the card choice without using the card.
+                int choice = GameEngine.ui().chooseModifierEffect(currentPlayer, modifierCard);
+                if (choice == -1) continue;
+                int effect = modifierCard.getEffect(choice);
 
                 // 🛡️ Tank Passive: Increases the potency of Modifier cards by 1.
                 if (currentPlayer.getOwnedLeader().getUnitClass() == UnitClass.Tank) {
-                    if (effect > 0) effect += 1;
+                    if (choice == 0) effect += 1;
                     else effect -= 1;
                 }
 
@@ -112,8 +109,9 @@ public class ModifierUtils {
                 currentPlayer.removeCardFromHand(modifier);
                 GameEngine.deck.discardCard(modifier);
 
-                System.out.println("Modifier card " + modifier.getName() + " applied effect: " + effect +
-                        " to " + targetPlayer.getName());
+                GameEngine.ui().onEvent(GameEvent.MODIFIER_PLAYED);
+                GameEngine.ui().showStatus(currentPlayer.getName() + " changed " + targetPlayer.getName() + "'s roll by "
+                        + (effect > 0 ? "+" : "") + effect + " with " + modifier.getName() + ".");
 
                 // Reset other players' pass status because the roll has changed
                 resetConfirmPass();

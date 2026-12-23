@@ -1,10 +1,10 @@
 package nongui.baseentity.cards.HeroCard;
 
-import nongui.baseentity.Player;
-import nongui.baseentity.properties.UnitClass;
 import nongui.baseentity.ActionCard;
+import nongui.baseentity.Player;
 import nongui.baseentity.cards.Itemcard.ItemCard;
 import nongui.baseentity.properties.HaveClass;
+import nongui.baseentity.properties.UnitClass;
 import nongui.gamelogic.GameEngine;
 import nongui.gameutils.ChallengeUtils;
 import nongui.gameutils.DiceUtils;
@@ -75,38 +75,15 @@ public abstract class HeroCard extends ActionCard implements HaveClass {
      */
     @Override
     public boolean playCard(Player player) {
-        HeroCard[] ownedHero = player.getOwnedHero();
-        for (int i = 0; i < ownedHero.length; i++) {
-            if (ownedHero[i] == null) {
-                System.out.println("Does anyone want to challenge?");
+        if (!player.hasHeroSpace()) return false;
 
-                // Find the index of the challenged player
-                int challengedIndex = -1;
-                for (int j = 0; j < GameEngine.players.length; j++) {
-                    if (GameEngine.players[j] == player) {
-                        challengedIndex = j;
-                        break;
-                    }
-                }
+        // A successful challenge discards this card.
+        if (ChallengeUtils.resolveChallenge(player, this)) return false;
 
-                // Run challenge phase
-                boolean blocked = ChallengeUtils.resolveChallenge(challengedIndex, player, this);
-                if (blocked) {
-                    // Challenge succeeded → card discarded
-                    return false; // play failed
-                }
-
-                // If no challenge or challenge failed → play hero
-                ownedHero[i] = this;
-                this.owner = player;
-                this.tryUseAbility(player);
-                player.setOwnedHero(ownedHero);
-
-                System.out.println(player.getName() + " successfully played hero " + this.getName());
-                return true; // play succeeded
-            }
-        }
-        return false;
+        player.addHeroCard(this);
+        this.owner = player;
+        this.tryUseAbility(player);
+        return true;
     }
 
     // ==========================================
@@ -150,7 +127,7 @@ public abstract class HeroCard extends ActionCard implements HaveClass {
     public boolean tryUseAbility(Player player) {
         // 🌌 [จุดที่ต้องเพิ่ม] ถ้าใส่ Void Binding ให้คืนค่า false ทันที!
         if (this.getItem() instanceof AbyssalMask) {
-            System.out.println("🌌 " + this.getName() + " is bound by the Void! Ability is sealed.");
+            GameEngine.ui().showStatus(getName() + "'s ability is sealed by Abyssal Mask.");
             return false;
         }
 

@@ -1,5 +1,6 @@
 package nongui.listofcards.herocard.Maskman;
 
+import nongui.gamelogic.GameEngine;
 import nongui.baseentity.cards.HeroCard.HeroCard;
 import nongui.baseentity.Player;
 import nongui.baseentity.properties.UnitClass;
@@ -39,7 +40,6 @@ public class Jinx extends HeroCard {
      */
     @Override
     public void useAbility(Player player) {
-        System.out.println("🚀 " + this.getName() + " is getting excited!");
 
         // 1. Check current resource state
         int currentHandSize = player.getCardsInHand().size();
@@ -47,22 +47,19 @@ public class Jinx extends HeroCard {
 
         // 2. Early exit if the hand is already full or overflowing
         if (currentHandSize >= targetHandSize) {
-            System.out.println("💥 " + player.getName() + " already has " + currentHandSize + " cards. No cards drawn.");
             return;
         }
 
         // 3. Calculation Phase
         int cardsToDraw = targetHandSize - currentHandSize;
-        System.out.println("🔥 " + player.getName() + " has " + currentHandSize + " cards. Drawing " + cardsToDraw + " more...");
 
         // 4. Execution Phase: Refill the hand
         for (int i = 0; i < cardsToDraw; i++) {
             player.drawRandomCard();
         }
 
-        System.out.println("✅ SUCCESS! " + player.getName() + " now has " + player.getCardsInHand().size() + " cards in hand.");
 
         // Refresh GUI to show the new hand
-        try { gui.BoardView.refresh(); } catch (Exception e) {}
+        GameEngine.ui().refresh();
     }
 }

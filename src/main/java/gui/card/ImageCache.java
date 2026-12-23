@@ -3,105 +3,65 @@ package gui.card;
 import javafx.scene.image.Image;
 
 import java.net.URL;
-import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * A high-quality image cache for the application.
- * <p>
- * Images are loaded once at their original resolution and reused throughout the UI.
- * JavaFX GPU handles the scaling so thumbnails remain sharp without using extra memory.
+ * Loads card artwork once per size step. Small cards use small images, which saves
+ * memory and looks sharper than shrinking a full-size picture on every frame.
  */
 public final class ImageCache {
 
-    private static final Map<String, Image> CACHE = new HashMap<>();
+    /** Image widths to load. Each is used for cards up to half as wide, for high-density screens. */
+    private static final int[] STEPS = {128, 256, 560};
 
-    // --- Standard Card Thumbnail Sizes ---
-    public static final double THUMB_W = 75;
-    public static final double THUMB_H = 105;
+    private static final Map<String, Optional<Image>> CACHE = new ConcurrentHashMap<>();
 
-    // --- Standard Leader Sizes ---
-    public static final double LEADER_W = 90;
-    public static final double LEADER_H = 126;
-
-    // --- Standard Full Card Sizes ---
-    public static final double FULL_W = 200;
-    public static final double FULL_H = 280;
-
-    public static final double FULL_LEADER_W = 240;
-    public static final double FULL_LEADER_H = 336;
-
-    // --- Standard Objective Sizes ---
-    public static final double OBJ_THUMB_W = 150;
-    public static final double OBJ_THUMB_H = 210;
-
-    public static final double OBJ_FULL_W = 360;
-    public static final double OBJ_FULL_H = 504;
-
-    // --- Standard Item Overlay Sizes ---
-    public static final double ITEM_W = 26;
-    public static final double ITEM_H = 36;
-
-    /**
-     * Private constructor to prevent instantiation of this utility class.
-     */
     private ImageCache() {}
 
     /**
-     * Retrieves an image from the cache or loads it if it doesn't exist.
-     * All UI elements reuse the same Image object to optimize memory.
-     *
-     * @param resourcePath The relative path to the image resource.
-     * @return The cached Image object, or null if the resource is not found.
+     * @param path      The artwork's resource path.
+     * @param cardWidth The width the card is shown at.
+     * @return The image, or null if there is no artwork at that path.
      */
-    public static Image get(String resourcePath) {
-        if (CACHE.containsKey(resourcePath)) {
-            return CACHE.get(resourcePath);
+    public static Image get(String path, double cardWidth) {
+        int step = STEPS[STEPS.length - 1];
+        for (int i = STEPS.length - 1; i >= 0; i--) {
+            if (STEPS[i] >= cardWidth * 2) step = STEPS[i];
         }
-
-        URL url = ImageCache.class.getResource(resourcePath);
-
-        if (url == null) {
-            CACHE.put(resourcePath, null);
-            return null;
-        }
-
-        Image img = new Image(
-                url.toExternalForm(),
-                0,     // requested width (0 = original)
-                0,     // requested height (0 = original)
-                true,  // preserve ratio
-                true,  // smooth scaling
-                false  // load immediately (background loading disabled)
-        );
-
-        CACHE.put(resourcePath, img);
-
-        return img;
+        int width = step;
+        return CACHE.computeIfAbsent(step + path, key -> {
+            URL url = ImageCache.class.getResource(path);
+            return url == null ? Optional.empty() : Optional.of(new Image(url.toExternalForm(), width, 0, true, true));
+        }).orElse(null);
     }
 
-    // --- Path Builders ---
+    /** Loads the board-size artwork in the background, so the first game opens without a pause. */
+    public static void preload(List<String> paths) {
+        Thread loader = new Thread(() -> {
+            for (String path : paths) {
+                get(path, STEPS[0] / 2.0);
+                get(path, STEPS[1] / 2.0);
+            }
+        }, "artwork-loader");
+        loader.setDaemon(true);
+        loader.setPriority(Thread.MIN_PRIORITY);
+        loader.start();
+    }
 
     public static String cardPath(String type, String name) {
-        return "/card/base/" + type.toLowerCase() + "/" + name.replaceAll("\\s+", "") + ".png";
+        return "/card/base/" + type.toLowerCase() + "/" + fileName(name);
     }
 
-    public static String leaderPath(String name) {
-        return "/card/leader/" + name.replaceAll("\\s+", "") + ".png";
-    }
+    public static String leaderPath(String name) { return "/card/leader/" + fileName(name); }
 
-    public static String objectivePath(String name) {
-        return "/card/objective/" + name.replaceAll("\\s+", "") + ".png";
-    }
+    public static String objectivePath(String name) { return "/card/objective/" + fileName(name); }
 
-    public static String itemPath(String name) {
-        return "/card/base/item card/" + name.replaceAll("\\s+", "") + ".png";
-    }
+    public static String itemPath(String name) { return "/card/base/item card/" + fileName(name); }
 
-    /**
-     * Clears all cached images to free up memory.
-     */
-    public static void clear() {
-        CACHE.clear();
+    private static String fileName(String name) {
+        return name.replaceAll("\\s+", "") + ".png";
     }
 }

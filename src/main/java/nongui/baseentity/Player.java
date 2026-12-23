@@ -6,16 +6,12 @@ import nongui.baseentity.cards.MagicCard.MagicCard;
 import nongui.baseentity.cards.ModifierCard.ModifierCard;
 import nongui.baseentity.properties.UnitClass;
 import nongui.gamelogic.GameEngine;
-import gui.board.StatusBar;
-import javafx.application.Platform;
+import nongui.gamelogic.GameEvent;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.beans.property.IntegerProperty;
 import javafx.beans.property.SimpleIntegerProperty;
-import javafx.scene.control.Alert;
-import javafx.scene.control.ButtonType;
 
-import java.util.Optional;
 import java.util.ArrayList;
 
 import static nongui.gameutils.GenerationsUtils.*;
@@ -47,7 +43,7 @@ public class Player {
     private int permanentChallengeBonus = 0; // Bonus from Infernal Drake
     private boolean canPlayItemInstantly = false; // Bonus from Yeti
     private boolean canPlayMagicInstantly = false; // Bonus from Murk Wolf
-    private boolean itemUnchallengeable = false; // Bonus from Rift Herald
+    private boolean permanentlyUnchallengeable = false; // Bonus from Rift Herald
     private boolean hasRedBuff = false; // Bonus from Red Brambleback
 
     // Reactive property for current roll (GUI Integration)
@@ -85,49 +81,23 @@ public class Player {
         BaseCard card = GameEngine.deck.drawCard();
         if (card != null) {
             cardsInHand.add(card);
+            GameEngine.ui().onEvent(GameEvent.CARD_DRAWN);
         } else {
-            System.out.println("Deck is empty! No card drawn.");
+            GameEngine.ui().showStatus("There are no cards left to draw.");
             return; // Stop execution if no card is drawn
         }
 
-        // ❄️ [YETI PRIZE LOGIC]
-        if (this.canPlayItemInstantly && card instanceof ItemCard) {
-            Platform.runLater(() -> {
-                Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
-                alert.setTitle("Yeti's Blessing");
-                alert.setHeaderText("You drew an Item: " + card.getName());
-                alert.setContentText("Would you like to equip it immediately without spending AP?");
-
-                Optional<ButtonType> result = alert.showAndWait();
-                if (result.isPresent() && result.get() == ButtonType.OK) {
-                    ((ItemCard) card).playCard(this);
-                    this.cardsInHand.remove(card);
-                    GameEngine.deck.discardCard(card);
-                }
-            });
-        }
-
-        // 🐺 [MURK WOLF PRIZE LOGIC]
-        if (this.canPlayMagicInstantly && card instanceof MagicCard) {
-            Platform.runLater(() -> {
-                Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
-                alert.setTitle("Murk Wolf's Instinct");
-                alert.setHeaderText("You drew a Magic Card: " + card.getName());
-                alert.setContentText("Would you like to cast it immediately for 0 AP?");
-
-                Optional<ButtonType> result = alert.showAndWait();
-                if (result.isPresent() && result.get() == ButtonType.OK) {
-                    ((MagicCard) card).playCard(this);
-                    this.cardsInHand.remove(card);
-                    GameEngine.deck.discardCard(card);
-                }
-            });
+        // Yeti and Murk Wolf prizes: the drawn card may be played for free.
+        boolean freePlay = (canPlayItemInstantly && card instanceof ItemCard)
+                || (canPlayMagicInstantly && card instanceof MagicCard);
+        if (freePlay && GameEngine.ui().confirm(this, "Free play", "You drew " + card.getName() + ". Play it now for 0 AP?")) {
+            cardsInHand.remove(card);
+            if (!((ActionCard) card).playCard(this)) cardsInHand.add(card);
         }
 
         // 🔥 [RED BUFF LOGIC]
         if (this.hasRedBuff && card instanceof ModifierCard) {
-            System.out.println("🔥 Red Buff Triggered! Revealed Modifier: " + card.getName());
-            StatusBar.showMessage("Red Buff: You drew a Modifier! Drawing an extra card...");
+            GameEngine.ui().showStatus("Red Brambleback: " + name + " drew a Modifier and draws again.");
             this.drawRandomCard(); // Draw an extra card recursively
         }
     }
@@ -200,6 +170,14 @@ public class Player {
             if (hero != null) return false;
         }
         return true;
+    }
+
+    /** Checks whether the party has a free Hero slot. */
+    public boolean hasHeroSpace() {
+        for (HeroCard hero : ownedHero) {
+            if (hero == null) return true;
+        }
+        return false;
     }
 
     public boolean handIsEmpty() {
@@ -305,7 +283,7 @@ public class Player {
     public int getRollBonus() { return rollBonus; }
     public void setRollBonus(int bonus) { this.rollBonus = bonus; }
 
-    public boolean isUnchallengeable() { return isUnchallengeable; }
+    public boolean isUnchallengeable() { return isUnchallengeable || permanentlyUnchallengeable; }
     public void setUnchallengeable(boolean state) { this.isUnchallengeable = state; }
 
     public int getPermanentAbilityBonus() { return permanentAbilityBonus; }
@@ -320,8 +298,7 @@ public class Player {
     public boolean isCanPlayMagicInstantly() { return canPlayMagicInstantly; }
     public void setCanPlayMagicInstantly(boolean value) { this.canPlayMagicInstantly = value; }
 
-    public boolean isItemUnchallengeable() { return itemUnchallengeable; }
-    public void setItemUnchallengeable(boolean value) { this.itemUnchallengeable = value; }
+    public void setPermanentlyUnchallengeable(boolean value) { this.permanentlyUnchallengeable = value; }
 
     public boolean isHasRedBuff() { return hasRedBuff; }
     public void setHasRedBuff(boolean value) { this.hasRedBuff = value; }

@@ -1,6 +1,7 @@
 package nongui.listofcards.herocard.Assassin;
 
 import nongui.baseentity.BaseCard;
+import nongui.gamelogic.GameEngine;
 import nongui.baseentity.cards.HeroCard.HeroCard;
 import nongui.baseentity.Player;
 import nongui.baseentity.properties.UnitClass;
@@ -40,7 +41,6 @@ public class Akali extends HeroCard {
      */
     @Override
     public void useAbility(Player player) {
-        System.out.println(this.getName() + " uses their ability! (Pull cards from players with an Assassin)");
 
         boolean stoleAnyCard = false;
         Random rand = new Random();
@@ -64,7 +64,6 @@ public class Akali extends HeroCard {
             // 3. Execution: If target has Assassin and cards to steal
             if (hasAssassin) {
                 if (targetPlayer.handIsEmpty()) {
-                    System.out.println(targetPlayer.getName() + " has an Assassin, but no cards in hand to steal!");
                 } else {
                     // Randomly select a card index safely
                     int handSize = targetPlayer.getCardsInHand().size();
@@ -75,14 +74,14 @@ public class Akali extends HeroCard {
                     targetPlayer.getCardsInHand().remove(stolenCard); // Remove from victim
                     player.addCardToHand(stolenCard);               // Add to owner
 
-                    System.out.println("SUCCESS! " + player.getName() + " pulled " + stolenCard.getName() + " from " + targetPlayer.getName() + "'s hand!");
+                    GameEngine.ui().showStatus(player.getName() + " pulled a card from " + targetPlayer.getName() + ".");
                     stoleAnyCard = true;
                 }
             }
         }
 
         if (!stoleAnyCard) {
-            System.out.println("No one else had an Assassin in their party, or they had no cards. Nothing happened.");
+            GameEngine.ui().showStatus("No other player with an Assassin had cards to pull.");
         }
     }
 }

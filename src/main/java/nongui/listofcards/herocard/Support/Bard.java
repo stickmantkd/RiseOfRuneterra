@@ -1,5 +1,6 @@
 package nongui.listofcards.herocard.Support;
 
+import nongui.gamelogic.GameEngine;
 import nongui.baseentity.cards.HeroCard.HeroCard;
 import nongui.baseentity.Player;
 import nongui.baseentity.properties.UnitClass;
@@ -37,17 +38,11 @@ public class Bard extends HeroCard {
      */
     @Override
     public void useAbility(Player player) {
-        System.out.println("🔔 " + this.getName() + " uses Traveler's Call!");
-        System.out.println("🃏 " + player.getName() + " draws 2 cards.");
 
         player.drawRandomCard();
         player.drawRandomCard();
 
         // Sync GUI to show new cards
-        try {
-            gui.BoardView.refresh();
-        } catch (Exception e) {
-            // Silence UI refresh errors in non-GUI mode
-        }
+        GameEngine.ui().refresh();
     }
 }

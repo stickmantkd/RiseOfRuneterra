@@ -1,19 +1,12 @@
 package nongui.listofcards.magiccard;
 
-import nongui.baseentity.cards.MagicCard.MagicCard;
 import nongui.baseentity.Player;
 import nongui.baseentity.cards.HeroCard.HeroCard;
 import nongui.baseentity.cards.Itemcard.ItemCard;
-import nongui.baseentity.properties.UnitClass;
+import nongui.baseentity.cards.MagicCard.MagicCard;
 import nongui.gamelogic.GameEngine;
-import gui.board.StatusBar;
-import javafx.scene.control.ChoiceDialog;
-import javafx.scene.control.Alert;
-
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
-import java.util.stream.Collectors;
 
 /**
  * Represents the "Howling Gale" Magic Card.
@@ -35,87 +28,29 @@ public class HowlingGale extends MagicCard {
     }
 
     @Override
-    public boolean playCard(Player player) {
-        System.out.println("\n🌪️ " + player.getName() + " casts " + this.getName() + "!");
-
-        List<Player> playersWithItems = new ArrayList<>();
-        for (Player p : GameEngine.players) {
-            if (p == null) continue;
-            for (HeroCard hero : p.getOwnedHero()) {
+    protected boolean cast(Player player) {
+        List<HeroCard> equipped = new ArrayList<>();
+        List<Player> owners = new ArrayList<>();
+        List<String> options = new ArrayList<>();
+        for (Player owner : GameEngine.players) {
+            for (HeroCard hero : owner.getOwnedHero()) {
                 if (hero != null && hero.getItem() != null) {
-                    if (!playersWithItems.contains(p)) {
-                        playersWithItems.add(p);
-                    }
+                    equipped.add(hero);
+                    owners.add(owner);
+                    options.add(owner.getName() + ": " + hero.getName() + " (" + hero.getItem().getName() + ")");
                 }
             }
         }
+        if (equipped.isEmpty()) return fail("There are no equipped Items to return.");
 
-        if (playersWithItems.isEmpty()) {
-            showSimpleAlert("Spell Failed", "There are no equipped items on the board to return!");
-            return false;
-        }
+        int choice = GameEngine.ui().choose(player, "Howling Gale", "Choose an Item to return to its Hero's owner", options);
+        if (choice == -1) return false;
 
-        List<String> targetNames = playersWithItems.stream()
-                .map(Player::getName)
-                .collect(Collectors.toList());
-
-        ChoiceDialog<String> playerDialog = new ChoiceDialog<>(targetNames.get(0), targetNames);
-        playerDialog.setTitle("Howling Gale: Select Target");
-        playerDialog.setHeaderText("Choose a player to return their item");
-
-        Optional<String> playerResult = playerDialog.showAndWait();
-        if (playerResult.isPresent()) {
-            Player targetPlayer = playersWithItems.stream()
-                    .filter(p -> p.getName().equals(playerResult.get()))
-                    .findFirst().orElse(null);
-
-            List<String> heroOptions = new ArrayList<>();
-            HeroCard[] targetHeroes = targetPlayer.getOwnedHero();
-            for (int i = 0; i < targetHeroes.length; i++) {
-                if (targetHeroes[i] != null && targetHeroes[i].getItem() != null) {
-                    heroOptions.add(i + ": " + targetHeroes[i].getName() + " (" + targetHeroes[i].getItem().getName() + ")");
-                }
-            }
-
-            ChoiceDialog<String> heroDialog = new ChoiceDialog<>(heroOptions.get(0), heroOptions);
-            heroDialog.setTitle("Howling Gale: Select Hero");
-            heroDialog.setHeaderText("Which hero's item should be blown away?");
-
-            Optional<String> heroResult = heroDialog.showAndWait();
-            if (heroResult.isPresent()) {
-                int heroIdx = Integer.parseInt(heroResult.get().split(":")[0]);
-                HeroCard targetHero = targetPlayer.getHeroCard(heroIdx);
-
-                ItemCard itemToReturn = targetHero.getItem();
-
-                targetHero.unEquipItem();
-
-                targetPlayer.addCardToHand(itemToReturn);
-                System.out.println("🌪️ SWOOSH! " + itemToReturn.getName() + " returned to " + targetPlayer.getName() + "'s hand.");
-
-                player.drawRandomCard();
-                System.out.println("✨ " + player.getName() + " drew a card from the wind.");
-
-                try {
-                    gui.BoardView.refresh();
-                } catch (Exception e) {}
-
-                if (player.getOwnedLeader().getUnitClass() == UnitClass.Mage) {
-                    player.drawRandomCard();
-                    StatusBar.showMessage("Mage Leader: Magic used! Drawing an extra card.");
-                }
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private void showSimpleAlert(String title, String content) {
-        Alert alert = new Alert(Alert.AlertType.WARNING);
-        alert.setTitle(title);
-        alert.setHeaderText(null);
-        alert.setContentText(content);
-        alert.showAndWait();
+        ItemCard item = equipped.get(choice).getItem();
+        equipped.get(choice).unEquipItem();
+        owners.get(choice).addCardToHand(item);
+        player.drawRandomCard();
+        GameEngine.ui().refresh();
+        return true;
     }
 }

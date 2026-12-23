@@ -2,7 +2,6 @@ package nongui.baseentity.cards.ModifierCard;
 
 import nongui.baseentity.TriggerCard;
 
-import static gui.ModifierView.selectModifierEffect;
 
 /**
  * Represents a Modifier Card in the game.
@@ -50,17 +49,12 @@ public class ModifierCard extends TriggerCard {
     // ==========================================
 
     /**
-     * Prompts the user via the GUI to choose between the positive or negative effect.
+     * Returns the value for the chosen effect.
      *
-     * @return The chosen modifier value (positive, negative, or 0 if canceled/invalid).
+     * @param effect 0 for the positive effect, 1 for the negative effect.
      */
-    public int useModifier() {
-        int selectedEffect = selectModifierEffect(this);
-        return switch (selectedEffect) {
-            case 0 -> positiveModifier;
-            case 1 -> negativeModifier;
-            default -> 0;
-        };
+    public int getEffect(int effect) {
+        return effect == 0 ? positiveModifier : negativeModifier;
     }
 
     // ==========================================

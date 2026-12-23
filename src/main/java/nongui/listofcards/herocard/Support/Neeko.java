@@ -1,13 +1,11 @@
 package nongui.listofcards.herocard.Support;
 
-import nongui.baseentity.cards.HeroCard.HeroCard;
 import nongui.baseentity.Player;
+import nongui.baseentity.cards.HeroCard.HeroCard;
 import nongui.baseentity.properties.UnitClass;
 import nongui.gamelogic.GameChoice;
-
-import java.util.ArrayList;
-
-import static nongui.gamelogic.GameEngine.players;
+import nongui.gamelogic.GameEngine;
+import nongui.gameutils.GameplayUtils;
 
 /**
  * Represents the "Neeko" Hero Card.
@@ -45,74 +43,19 @@ public class Neeko extends HeroCard {
      */
     @Override
     public void useAbility(Player player) {
-        System.out.println("🦎 " + this.getName() + " uses Inherent Glamour! (SHAPESHIFT!)");
+        Player target = GameChoice.selectPlayer(player, GameplayUtils.opponentsWithHeroes(player), "Choose a player to SWAP Heroes with");
+        if (target == null) return;
 
-        // 1. Filter valid targets
-        ArrayList<Player> validTargetsList = new ArrayList<>();
-        for (Player p : players) {
-            if (p != player && !p.boardIsEmpty()) {
-                validTargetsList.add(p);
-            }
-        }
-
-        if (validTargetsList.isEmpty()) {
-            System.out.println("No other players with heroes available to STEAL from!");
-            return;
-        }
-
-        Player[] validTargetsArray = validTargetsList.toArray(new Player[0]);
-
-        // 2. Select Target Player
-        System.out.println(player.getName() + ", choose a player to SWAP with:");
-        int targetIndex = GameChoice.selectPlayer(validTargetsArray);
-
-        if (targetIndex == -1) return; // Fail-safe for UI cancel
-
-        Player targetPlayer = validTargetsArray[targetIndex];
-
-        // 3. Select Hero to Steal
-        System.out.println("Select a hero from " + targetPlayer.getName() + " to take:");
-        int heroIndex = GameChoice.selectHeroCard(targetPlayer);
-
+        int heroIndex = GameChoice.selectHeroCard(player, target, "Choose a Hero to take");
         if (heroIndex == -1) return;
 
-        HeroCard stolenHero = targetPlayer.getHeroCard(heroIndex);
-
-        // --- SWAP PROCESS ---
-
-
-        // 4. Remove Neeko from current owner
+        // Neeko leaves first so the stolen Hero always has a free slot.
         for (int i = 0; i < player.getOwnedHero().length; i++) {
-            if (player.getOwnedHero()[i] == this) {
-                player.removeHeroCard(i);
-                break;
-            }
+            if (player.getHeroCard(i) == this) player.removeHeroCard(i);
         }
-
-        // 5. Remove Stolen Hero from target
-        targetPlayer.removeHeroCard(heroIndex);
-
-        // 6. Add Stolen Hero to current player's party
-        for (int i = 0; i < player.getOwnedHero().length; i++) {
-            if (player.getOwnedHero()[i] == null) {
-                player.getOwnedHero()[i] = stolenHero;
-                stolenHero.setOwner(player); // 🛠️ Update ownership reference
-                break;
-            }
-        }
-
-        // 7. Add Neeko to target player's party
-        for (int i = 0; i < targetPlayer.getOwnedHero().length; i++) {
-            if (targetPlayer.getOwnedHero()[i] == null) {
-                targetPlayer.getOwnedHero()[i] = this;
-                this.setOwner(targetPlayer); // 🛠️ Neeko now belongs to the enemy
-                break;
-            }
-        }
-
-        System.out.println("✨ SUCCESS! " + player.getName() + " took " + stolenHero.getName() + "!");
-        System.out.println("🦎 Neeko has infiltrated " + targetPlayer.getName() + "'s party!");
-
-        try { gui.BoardView.refresh(); } catch (Exception e) {}
+        GameplayUtils.stealHero(player, target, heroIndex);
+        target.addHeroCard(this);
+        setOwner(target);
+        GameEngine.ui().refresh();
     }
 }

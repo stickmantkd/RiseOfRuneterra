@@ -1,9 +1,8 @@
 package nongui.listofcards.magiccard;
 
-import nongui.baseentity.cards.MagicCard.MagicCard;
 import nongui.baseentity.Player;
-import nongui.baseentity.properties.UnitClass;
-import gui.board.StatusBar;
+import nongui.baseentity.cards.MagicCard.MagicCard;
+import nongui.gamelogic.GameEngine;
 
 /**
  * Represents the "Battle Fury" Magic Card.
@@ -25,24 +24,9 @@ public class BattleFury extends MagicCard {
     }
 
     @Override
-    public boolean playCard(Player player) {
-        System.out.println("🧪 " + player.getName() + " unleashes Battle Fury!");
-        System.out.println("✨ All rolls get +2 bonus until the end of turn.");
-
-        int currentBonus = player.getRollBonus();
-        player.setRollBonus(currentBonus + 2);
-
-        try {
-            gui.BoardView.refresh();
-        } catch (Exception e) {
-            // ignore if GUI not running
-        }
-
-        if (player.getOwnedLeader().getUnitClass() == UnitClass.Mage) {
-            player.drawRandomCard();
-            StatusBar.showMessage("Mage Leader: Magic used! Drawing an extra card.");
-        }
-
+    protected boolean cast(Player player) {
+        player.setRollBonus(player.getRollBonus() + 2);
+        GameEngine.ui().refresh();
         return true;
     }
 }

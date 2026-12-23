@@ -1,0 +1,179 @@
+package nongui;
+
+import gui.card.ImageCache;
+import nongui.baseentity.BaseCard;
+import nongui.baseentity.LeaderCard;
+import nongui.baseentity.Objective;
+import nongui.baseentity.Player;
+import nongui.baseentity.cards.ChallengeCard.ChallengeCard;
+import nongui.baseentity.cards.HeroCard.HeroCard;
+import nongui.baseentity.cards.ModifierCard.ModifierCard;
+import nongui.baseentity.properties.UnitClass;
+import nongui.gamelogic.GameEngine;
+import nongui.gamelogic.GameSetup;
+import nongui.gameutils.DiceUtils;
+import nongui.gameutils.GameplayUtils;
+import nongui.listofcards.herocard.Assassin.*;
+import nongui.listofcards.herocard.Fighter.Olaf;
+import nongui.listofcards.herocard.Mage.*;
+import nongui.listofcards.herocard.Support.*;
+import nongui.listofcards.herocard.Tank.*;
+import nongui.listofcards.itemcard.BuffItem.BlueBuff;
+import nongui.listofcards.itemcard.ChangeClass.BFSword;
+import nongui.listofcards.magiccard.*;
+import nongui.listofcards.modifiercard.Deny;
+import org.junit.jupiter.api.Test;
+
+import java.io.File;
+import java.net.URL;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class CardEffectTest extends GameTestBase {
+
+    @Test
+    void olafDestroysTheChosenHero() {
+        HeroCard first = place(p2, new Braum());
+        HeroCard second = place(p2, new Zoe());
+        p1.addCardToHand(new ChallengeCard());
+        choices.addAll(List.of(1, 0, 0, 1)); // discard one, that card, player 2, second Hero
+
+        new Olaf().useAbility(p1);
+
+        assertSame(first, p2.getHeroCard(0));
+        assertTrue(discardPile().contains(second));
+    }
+
+    @Test
+    void cancellingShacoStealsNothing() {
+        place(p2, new Braum());
+        choices.add(-1);
+        assertDoesNotThrow(() -> new Shaco().useAbility(p1));
+        assertFalse(p2.boardIsEmpty());
+    }
+
+    @Test
+    void shacoMovesTheHero() {
+        HeroCard braum = place(p2, new Braum());
+        new Shaco().useAbility(p1);
+        assertSame(braum, p1.getHeroCard(0));
+        assertSame(p1, braum.getOwner());
+        assertTrue(p2.boardIsEmpty());
+    }
+
+    @Test
+    void neekoSwapsPlacesEvenWithFullParties() {
+        Neeko neeko = place(p1, new Neeko());
+        for (int i = 0; i < 4; i++) place(p1, new Braum());
+        HeroCard zoe = place(p2, new Zoe());
+        for (int i = 0; i < 4; i++) place(p2, new Braum());
+
+        neeko.useAbility(p1);
+
+        assertTrue(List.of(p1.getOwnedHero()).contains(zoe));
+        assertTrue(List.of(p2.getOwnedHero()).contains(neeko));
+    }
+
+    @Test
+    void talonSendsTheSecondCardToTheDiscardPile() {
+        p2.addCardToHand(new Charm());
+        p2.addCardToHand(new Deny());
+        new Talon().useAbility(p1);
+        assertEquals(1, p1.getCardsInHand().size());
+        assertEquals(1, discardPile().size());
+        assertTrue(p2.handIsEmpty());
+    }
+
+    @Test
+    void zileanRecoversAPlayedSpell() {
+        BattleFury spell = new BattleFury();
+        p1.addCardToHand(spell);
+        GameEngine.playCard(p1, 0);
+        assertTrue(discardPile().contains(spell));
+
+        new Zilean().useAbility(p1);
+        assertTrue(p1.getCardsInHand().contains(spell));
+        assertFalse(discardPile().contains(spell));
+    }
+
+    @Test
+    void zoeDrawsFromTheRealDeck() {
+        GameEngine.deck.clear();
+        BaseCard only = new Deny();
+        GameEngine.deck.addToDeck(only);
+        new Zoe().useAbility(p1);
+        assertEquals(List.of(only), p1.getCardsInHand());
+    }
+
+    @Test
+    void cancellingASpellCostsNothing() {
+        place(p2, new Braum());
+        for (BaseCard card : new BaseCard[]{new FinalSpark(), new Deny(), new Deny()}) p1.addCardToHand(card);
+        choices.add(-1);
+        GameEngine.playCard(p1, 0);
+        assertEquals(3, p1.getCardsInHand().size());
+        assertEquals(3, p1.getActionPoint());
+        assertTrue(discardPile().isEmpty());
+    }
+
+    @Test
+    void assassinLeaderOnlyDrawsWhenTheItemIsEquipped() {
+        p1.setOwnedLeader(new LeaderCard("Test", "", UnitClass.Assassin));
+        HeroCard hero = place(p1, new Braum());
+        assertTrue(new BlueBuff().playCard(p1));
+        assertEquals(1, p1.getCardsInHand().size());
+        assertFalse(new BFSword().playCard(p1));
+        assertEquals(1, p1.getCardsInHand().size());
+        assertInstanceOf(BlueBuff.class, hero.getItem());
+    }
+
+    @Test
+    void destroyedHeroLosesItsItemAndClassChange() {
+        HeroCard hero = place(p1, new Braum());
+        hero.equipItem(new BFSword());
+        assertEquals(UnitClass.Fighter, hero.getUnitClass());
+
+        GameplayUtils.destroyHero(p1, 0);
+
+        assertEquals(UnitClass.Tank, hero.getUnitClass());
+        assertNull(hero.getItem());
+        assertEquals(2, discardPile().size());
+    }
+
+    @Test
+    void modifierChangesTheRollAndTankLeaderAddsOne() {
+        p2.setOwnedLeader(new LeaderCard("Test", "", UnitClass.Tank));
+        p2.addCardToHand(new Deny());
+        GameEngine.setInteraction(new ScriptedPlayer() {
+            @Override
+            public int chooseModifier(Player acting, Player target) { return acting.handIsEmpty() ? -1 : 0; }
+            @Override
+            public int chooseModifierEffect(Player acting, ModifierCard modifier) { return 1; }
+        });
+        dice(6, 6);
+        assertEquals(12 - 4 - 1, DiceUtils.rollForObjective(p1, "Test", 8));
+        assertEquals(1, discardPile().size());
+    }
+
+    /** The packaged jar is case-sensitive even on Windows, so exact names matter. */
+    @Test
+    void everyCardHasArtworkWithTheExactFileName() throws Exception {
+        GameEngine.deck.clear();
+        GameEngine.objectiveDeck.getObjectiveDeck().clear();
+        GameSetup.initializeDeck();
+        GameSetup.initializeObjective();
+        for (BaseCard card : GameEngine.deck.getGameDeck()) {
+            assertArtwork(ImageCache.cardPath(card.getType(), card.getName()));
+        }
+        for (Objective o : GameEngine.objectiveDeck.getObjectiveDeck()) assertArtwork(ImageCache.objectivePath(o.getName()));
+        for (Player p : GameEngine.players) assertNotNull(p);
+    }
+
+    private static void assertArtwork(String path) throws Exception {
+        URL url = CardEffectTest.class.getResource(path);
+        assertNotNull(url, "Missing " + path);
+        File file = new File(url.toURI());
+        assertEquals(file.getName(), file.getCanonicalFile().getName(), "Wrong letter case: " + path);
+    }
+}

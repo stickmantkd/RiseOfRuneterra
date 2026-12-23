@@ -1,15 +1,8 @@
 package nongui.listofcards.magiccard;
 
-import nongui.baseentity.cards.MagicCard.MagicCard;
 import nongui.baseentity.Player;
-import nongui.baseentity.BaseCard;
-import nongui.baseentity.properties.UnitClass;
-import nongui.gamelogic.GameEngine;
-import gui.board.StatusBar;
-import javafx.scene.control.ChoiceDialog;
-import java.util.List;
-import java.util.Optional;
-import java.util.stream.Collectors;
+import nongui.baseentity.cards.MagicCard.MagicCard;
+import nongui.gameutils.GameplayUtils;
 
 /**
  * Represents the "Pick a Card" Magic Card.
@@ -31,61 +24,9 @@ public class PickACard extends MagicCard {
     }
 
     @Override
-    public boolean playCard(Player player) {
-        System.out.println("\n🎴 " + player.getName() + " casts " + this.getName() + "!");
-
-        System.out.println(player.getName() + " draws 3 cards...");
-        for (int i = 0; i < 3; i++) {
-            player.drawRandomCard();
-        }
-
-        try {
-            gui.BoardView.refresh();
-        } catch (Exception e) {}
-
-        if (player.getCardsInHand().isEmpty()) {
-            System.out.println("No cards in hand to discard.");
-            return true;
-        }
-
-        List<String> handOptions = player.getCardsInHand().stream()
-                .map(BaseCard::getName)
-                .collect(Collectors.toList());
-
-        ChoiceDialog<String> dialog = new ChoiceDialog<>(handOptions.get(0), handOptions);
-        dialog.setTitle("Pick a Card: Discard Phase");
-        dialog.setHeaderText(player.getName() + ", choose 1 card to DISCARD");
-        dialog.setContentText("Select card:");
-
-        Optional<String> result = dialog.showAndWait();
-
-        if (result.isPresent()) {
-            String selectedName = result.get();
-            BaseCard toDiscard = player.getCardsInHand().stream()
-                    .filter(c -> c.getName().equals(selectedName))
-                    .findFirst().orElse(null);
-
-            if (toDiscard != null) {
-                player.getCardsInHand().remove(toDiscard);
-                GameEngine.deck.discardCard(toDiscard);
-                System.out.println("🗑️ " + toDiscard.getName() + " has been DISCARDED.");
-            }
-        } else {
-            BaseCard forcedDiscard = player.getCardsInHand().get(0);
-            player.getCardsInHand().remove(forcedDiscard);
-            GameEngine.deck.discardCard(forcedDiscard);
-            System.out.println("⚠️ No card selected. Forced discard: " + forcedDiscard.getName());
-        }
-
-        try {
-            gui.BoardView.refresh();
-        } catch (Exception e) {}
-
-        if (player.getOwnedLeader().getUnitClass() == UnitClass.Mage) {
-            player.drawRandomCard();
-            StatusBar.showMessage("Mage Leader: Magic used! Drawing an extra card.");
-        }
-
+    protected boolean cast(Player player) {
+        for (int i = 0; i < 3; i++) player.drawRandomCard();
+        GameplayUtils.discardCards(player, 1, "Pick a Card");
         return true;
     }
 }
