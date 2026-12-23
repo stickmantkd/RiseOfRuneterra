@@ -74,7 +74,7 @@ public final class Rulebook {
                 new Rule("Roll before you attack", "Use Ornn or Battle Fury first in your turn, then attack an objective with the bonus."),
                 new Rule("Save Modifier cards", "They matter most on objectives and challenges. Look at the needed number before you spend one."),
                 new Rule("Watch your opponents", "The slots under each leader show how many objectives a player has. Someone with 2 of 3 is one attack away from winning."),
-                new Rule("A bad hand", "If you cannot play anything useful, a new hand costs a whole turn but gives you 5 cards. Drawing three times gives you 3 and keeps the old ones."),
+                new Rule("A bad hand", "If you cannot play anything useful, a new hand costs 3 action points but gives you 5 cards. Drawing three times gives you 3 and keeps the old ones."),
                 new Rule("Empty hand", "With no cards, you cannot be made to discard, but you also cannot challenge or change rolls.")));
     }
 
