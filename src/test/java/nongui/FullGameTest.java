@@ -30,7 +30,7 @@ class FullGameTest {
             Random random = new Random(seed);
             GameEngine.setInteraction(new RandomChoices(random));
             DiceUtils.setDie(() -> random.nextInt(6) + 1);
-            GameEngine.reStartGame();
+            GameEngine.reStartGame(GameEngine.MIN_PLAYERS + seed % (GameEngine.MAX_PLAYERS - GameEngine.MIN_PLAYERS + 1));
 
             for (int action = 0; action < MAX_ACTIONS && GameEngine.isGameActive(); action++) {
                 Player current = GameEngine.getCurrentPlayer();
@@ -40,6 +40,7 @@ class FullGameTest {
             }
             if (!GameEngine.isGameActive()) finished++;
         }
+        GameEngine.reStartGame(4);
         DiceUtils.setDie(null);
         GameEngine.setInteraction(new HeadlessInteraction());
         assertTrue(finished > 0, "No random game was ever won");

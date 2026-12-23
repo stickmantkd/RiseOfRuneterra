@@ -19,6 +19,9 @@ public class GameEngine {
     // Global Game State
     // ==========================================
 
+    /** One leader is needed per player, and there are six leaders. */
+    public static final int MIN_PLAYERS = 2, MAX_PLAYERS = 6;
+
     public static Player[] players = new Player[4];
     public static Objective[] objectives = new Objective[3]; // ✅ keep top 3 visible objectives
     public static ObjectiveDeck objectiveDeck = new ObjectiveDeck(); // ✅ full deck of objectives
@@ -43,6 +46,16 @@ public class GameEngine {
      * Sets up players, decks, objectives, and assigns the first turn.
      */
     public static void reStartGame() {
+        reStartGame(players.length);
+    }
+
+    /** Starts a new game with the given number of players. */
+    public static void reStartGame(int playerCount) {
+        if (playerCount < MIN_PLAYERS || playerCount > MAX_PLAYERS) {
+            throw new IllegalArgumentException("The game needs " + MIN_PLAYERS + " to " + MAX_PLAYERS + " players");
+        }
+        players = new Player[playerCount];
+
         // Clear everything left over from a previous game
         isGameActive = false;
         deck.clear();

@@ -30,11 +30,12 @@ import java.util.Set;
 
 /**
  * The game table. The active player always sits at the bottom with a large hand,
- * and the other three players sit along the top in turn order.
+ * and the other players sit along the top in turn order.
  */
 public final class BoardView extends HBox {
 
     private static final double MINI = 52;
+    private static final double COMPACT = 44;
     private static final double OBJECTIVE = 134;
     private static final double PARTY = 96;
     private static final double HAND = 104;
@@ -92,10 +93,12 @@ public final class BoardView extends HBox {
         Player current = GameEngine.getCurrentPlayer();
         sidebar.update();
 
-        HBox opponents = new HBox(14);
+        boolean compact = GameEngine.players.length > 4;
+        HBox opponents = new HBox(compact ? 5 : 14);
         opponents.setAlignment(Pos.CENTER);
         for (int i = 1; i < GameEngine.players.length; i++) {
-            opponents.getChildren().add(opponent(GameEngine.players[(GameEngine.getCurrentPlayerIndex() + i) % GameEngine.players.length]));
+            Player player = GameEngine.players[(GameEngine.getCurrentPlayerIndex() + i) % GameEngine.players.length];
+            opponents.getChildren().add(compact ? compactOpponent(player) : opponent(player));
         }
         table.getChildren().setAll(opponents, objectives(current), party(current), hand(current));
     }
@@ -116,9 +119,29 @@ public final class BoardView extends HBox {
             row.getChildren().add(hero == null ? CardView.slot(MINI)
                     : CardView.of(hero, MINI).onSelect(() -> Dialogs.card(hero, null, null)));
         }
-        HBox won = new HBox(10, trophies(player), new Label(player.getOwnedObjectiveCount() + " of 3 objectives"));
+        HBox won = new HBox(10, trophies(player, TROPHY, 3), new Label(player.getOwnedObjectiveCount() + " of 3 objectives"));
         won.setAlignment(Pos.CENTER_LEFT);
         VBox box = new VBox(6, header, row, won);
+        box.getStyleClass().add("opponent");
+        return box;
+    }
+
+    /** A narrower panel for games with five or six players: Heroes in two rows. */
+    private Region compactOpponent(Player player) {
+        Region space = new Region();
+        HBox.setHgrow(space, Priority.ALWAYS);
+        HBox header = new HBox(6, styled(player.getName(), "player-name"), space, new Label(count(player.getCardsInHand().size(), "card")));
+        header.setAlignment(Pos.BASELINE_LEFT);
+
+        VBox leader = new VBox(4, CardView.of(player.getOwnedLeader(), MINI).onSelect(() -> Dialogs.leader(player)),
+                trophies(player, 16, 2), new Label(player.getOwnedObjectiveCount() + " of 3"));
+        VBox heroes = new VBox(5, new HBox(5), new HBox(5));
+        for (int i = 0; i < player.getOwnedHero().length; i++) {
+            HeroCard hero = player.getHeroCard(i);
+            ((HBox) heroes.getChildren().get(i / 3)).getChildren().add(hero == null ? CardView.slot(COMPACT)
+                    : CardView.of(hero, COMPACT).onSelect(() -> Dialogs.card(hero, null, null)));
+        }
+        VBox box = new VBox(6, header, new HBox(5, leader, heroes));
         box.getStyleClass().add("opponent");
         return box;
     }
@@ -150,7 +173,7 @@ public final class BoardView extends HBox {
     // ==========================================
 
     private Region party(Player player) {
-        VBox leader = new VBox(4, CardView.of(player.getOwnedLeader(), PARTY).onSelect(() -> Dialogs.leader(player)), trophies(player));
+        VBox leader = new VBox(4, CardView.of(player.getOwnedLeader(), PARTY).onSelect(() -> Dialogs.leader(player)), trophies(player, TROPHY, 3));
         HBox cards = new HBox(10, leader);
         cards.setAlignment(Pos.TOP_LEFT);
         for (int i = 0; i < player.getOwnedHero().length; i++) {
@@ -172,11 +195,11 @@ public final class BoardView extends HBox {
     }
 
     /** The objectives a player has defeated, shown under their leader. Empty places show how many are missing. */
-    private static HBox trophies(Player player) {
-        HBox row = new HBox(3);
+    private static HBox trophies(Player player, double width, double gap) {
+        HBox row = new HBox(gap);
         for (Objective objective : player.getOwnedObjectives()) {
-            row.getChildren().add(objective == null ? CardView.slot(TROPHY)
-                    : CardView.trophy(objective, TROPHY).onSelect(() -> Dialogs.objective(objective, null, null)));
+            row.getChildren().add(objective == null ? CardView.slot(width)
+                    : CardView.trophy(objective, width).onSelect(() -> Dialogs.objective(objective, null, null)));
         }
         return row;
     }

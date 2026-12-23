@@ -16,6 +16,7 @@ import nongui.gameutils.GameplayUtils;
 import nongui.listofcards.herocard.Assassin.*;
 import nongui.listofcards.herocard.Fighter.Olaf;
 import nongui.listofcards.herocard.Mage.*;
+import nongui.listofcards.herocard.Maskman.Caitlyn;
 import nongui.listofcards.herocard.Support.*;
 import nongui.listofcards.herocard.Tank.*;
 import nongui.listofcards.itemcard.BuffItem.BlueBuff;
@@ -42,6 +43,18 @@ class CardEffectTest extends GameTestBase {
         new Olaf().useAbility(p1);
 
         assertSame(first, p2.getHeroCard(0));
+        assertTrue(discardPile().contains(second));
+    }
+
+    /** "A Hero" and "a player" include your own. */
+    @Test
+    void caitlynAndVeigarCanTargetYourOwnHero() {
+        HeroCard mine = place(p1, new Braum());
+        new Caitlyn().useAbility(p1); // the only Hero in play is player 1's
+        assertTrue(discardPile().contains(mine));
+
+        HeroCard second = place(p1, new Bard());
+        new Veigar().useAbility(p1);
         assertTrue(discardPile().contains(second));
     }
 

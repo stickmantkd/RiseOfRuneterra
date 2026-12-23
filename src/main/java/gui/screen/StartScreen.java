@@ -6,6 +6,8 @@ import javafx.geometry.Pos;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.control.TextFormatter;
+import javafx.scene.control.ToggleButton;
+import javafx.scene.control.ToggleGroup;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
@@ -42,13 +44,14 @@ public final class StartScreen extends StackPane {
 
         Label title = new Label("Rise of Runeterra");
         title.getStyleClass().add("game-title");
-        Label intro = new Label("Four players share this screen. Gather Heroes, defeat objectives, and spoil everyone else's rolls.");
+        Label intro = new Label("Two to six players share this screen. Gather Heroes, defeat objectives, and spoil everyone else's rolls.");
         intro.setWrapText(true);
         intro.setMaxWidth(440);
 
         List<TextField> fields = new ArrayList<>();
+        List<HBox> rows = new ArrayList<>();
         VBox names = new VBox(10);
-        for (int i = 0; i < GameEngine.players.length; i++) {
+        for (int i = 0; i < GameEngine.MAX_PLAYERS; i++) {
             TextField field = new TextField();
             field.setPromptText("Player " + (i + 1));
             field.setAccessibleText("Name of player " + (i + 1));
@@ -58,15 +61,33 @@ public final class StartScreen extends StackPane {
             number.setMinWidth(70);
             HBox row = new HBox(12, number, field);
             row.setAlignment(Pos.CENTER_LEFT);
-            names.getChildren().add(row);
+            rows.add(row);
         }
 
+        // Pick the number of players, then only that many names are asked for.
+        ToggleGroup counts = new ToggleGroup();
+        HBox countRow = new HBox(8, new Label("Players"));
+        countRow.setAlignment(Pos.CENTER_LEFT);
+        for (int count = GameEngine.MIN_PLAYERS; count <= GameEngine.MAX_PLAYERS; count++) {
+            int players = count;
+            ToggleButton button = new ToggleButton(String.valueOf(count));
+            button.setToggleGroup(counts);
+            button.setAccessibleText(count + " players");
+            button.setOnAction(e -> {
+                button.setSelected(true); // pressing the chosen number again keeps it chosen
+                names.getChildren().setAll(rows.subList(0, players));
+            });
+            countRow.getChildren().add(button);
+            if (count == GameEngine.players.length) button.setSelected(true);
+        }
+        names.getChildren().setAll(rows.subList(0, GameEngine.players.length));
+
         HBox buttons = new HBox(10,
-                Dialogs.button("Start game", "primary", () -> onStart.accept(uniqueNames(fields))),
+                Dialogs.button("Start game", "primary", () -> onStart.accept(uniqueNames(fields.subList(0, names.getChildren().size())))),
                 Dialogs.button("How to play", "quiet", Dialogs::help),
                 Dialogs.button("Settings", "quiet", Dialogs::settings));
 
-        VBox form = new VBox(22, title, intro, names, buttons);
+        VBox form = new VBox(20, title, intro, countRow, names, buttons);
         form.setAlignment(Pos.CENTER_LEFT);
         form.setMaxWidth(720);
         StackPane.setAlignment(form, Pos.CENTER_LEFT);

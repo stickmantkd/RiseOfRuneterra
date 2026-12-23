@@ -41,12 +41,19 @@ public final class GameplayUtils {
         return result;
     }
 
-    /** All other players who have at least one card in hand. */
-    public static List<Player> opponentsWithCards(Player player) {
+    /** All players who have at least one card in hand. */
+    public static List<Player> playersWithCards() {
         List<Player> result = new ArrayList<>();
         for (Player p : GameEngine.players) {
-            if (p != player && !p.handIsEmpty()) result.add(p);
+            if (!p.handIsEmpty()) result.add(p);
         }
+        return result;
+    }
+
+    /** All other players who have at least one card in hand. */
+    public static List<Player> opponentsWithCards(Player player) {
+        List<Player> result = playersWithCards();
+        result.remove(player);
         return result;
     }
 

@@ -42,7 +42,7 @@ public class Veigar extends HeroCard {
      */
     @Override
     public void useAbility(Player player) {
-        Player target = GameChoice.selectPlayer(player, GameplayUtils.opponentsWithHeroes(player), "Choose a player who must SACRIFICE a Hero");
+        Player target = GameChoice.selectPlayer(player, GameplayUtils.playersWithHeroes(), "Choose a player who must SACRIFICE a Hero");
         if (target == null) return;
 
         GameplayUtils.sacrificeHero(target, 1, "Primordial Burst");

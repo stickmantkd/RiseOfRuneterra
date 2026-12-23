@@ -64,7 +64,7 @@ public class Olaf extends HeroCard {
 
         // Each discarded card destroys one enemy Hero.
         for (int i = 0; i < discarded; i++) {
-            Player target = GameChoice.selectPlayer(player, GameplayUtils.opponentsWithHeroes(player),
+            Player target = GameChoice.selectPlayer(player, GameplayUtils.playersWithHeroes(),
                     "Choose whose Hero to DESTROY (" + (i + 1) + "/" + discarded + ")");
             if (target == null) continue;
 

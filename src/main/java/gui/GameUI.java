@@ -123,7 +123,7 @@ public class GameUI extends Application {
 
     private static void startGame() {
         GameLog.clear();
-        GameEngine.reStartGame();
+        GameEngine.reStartGame(playerNames.size());
         for (int i = 0; i < playerNames.size(); i++) GameEngine.players[i].setName(playerNames.get(i));
         BoardView.setHandHidden(true); // nobody sees the first hand before the handover
         show(new BoardView());

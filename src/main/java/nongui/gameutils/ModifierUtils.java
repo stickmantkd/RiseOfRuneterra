@@ -19,7 +19,7 @@ public class ModifierUtils {
     /**
      * Tracks which players have passed their opportunity to play a modifier in the current round.
      */
-    private static final boolean[] confirmPass = new boolean[4];
+    private static boolean[] confirmPass = new boolean[4];
 
     // ==========================================
     // Core Logic: The Modifier Loop
@@ -60,6 +60,7 @@ public class ModifierUtils {
     // ==========================================
 
     private static void resetConfirmPass() {
+        confirmPass = new boolean[players.length];
         for (int i = 0; i < players.length; ++i) {
             confirmPass[i] = false;
         }

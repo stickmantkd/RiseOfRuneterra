@@ -43,7 +43,7 @@ public class Caitlyn extends HeroCard {
      */
     @Override
     public void useAbility(Player player) {
-        Player target = GameChoice.selectPlayer(player, GameplayUtils.opponentsWithHeroes(player), "Choose whose Hero to DESTROY");
+        Player target = GameChoice.selectPlayer(player, GameplayUtils.playersWithHeroes(), "Choose whose Hero to DESTROY");
         if (target != null) {
             int heroIndex = GameChoice.selectHeroCard(player, target, "Choose a Hero to DESTROY");
             if (heroIndex != -1) GameplayUtils.destroyHero(target, heroIndex);

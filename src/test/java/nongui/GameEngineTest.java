@@ -18,6 +18,9 @@ import nongui.listofobjective.BlueSentinel;
 import nongui.listofobjective.RiftHerald;
 import org.junit.jupiter.api.Test;
 
+import java.util.HashSet;
+import java.util.Set;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class GameEngineTest extends GameTestBase {
@@ -36,6 +39,21 @@ class GameEngineTest extends GameTestBase {
         assertEquals(107, cardsInGame());
         assertEquals(5, GameEngine.objectiveDeck.getObjectiveDeck().size());
         for (Player p : GameEngine.players) assertEquals(5, p.getCardsInHand().size());
+    }
+
+    @Test
+    void twoToSixPlayersEachGetTheirOwnLeader() {
+        for (int count = GameEngine.MIN_PLAYERS; count <= GameEngine.MAX_PLAYERS; count++) {
+            GameEngine.reStartGame(count);
+            assertEquals(count, GameEngine.players.length);
+            assertEquals(107, cardsInGame());
+            Set<String> leaders = new HashSet<>();
+            for (Player p : GameEngine.players) leaders.add(p.getOwnedLeader().getName());
+            assertEquals(count, leaders.size());
+        }
+        assertThrows(IllegalArgumentException.class, () -> GameEngine.reStartGame(1));
+        assertThrows(IllegalArgumentException.class, () -> GameEngine.reStartGame(7));
+        GameEngine.reStartGame(4);
     }
 
     @Test

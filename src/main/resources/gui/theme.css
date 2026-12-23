@@ -54,6 +54,10 @@
 .button.tool { -fx-padding: 8 11 8 11; }
 .cost { -fx-text-fill: -muted; -fx-font-size: 12px; }
 
+.toggle-button { -fx-background-color: #6b4c18, #1e0f02; -fx-background-insets: 0, 1; -fx-background-radius: 5, 4; -fx-text-fill: -text; -fx-padding: 7 15 7 15; -fx-cursor: hand; }
+.toggle-button:hover, .toggle-button:focused { -fx-background-color: -gold, #3a2006; }
+.toggle-button:selected { -fx-background-color: -gold; -fx-text-fill: #241204; -fx-font-weight: bold; }
+
 /* --- Sidebar --- */
 .board { -fx-background-color: -deep; }
 .sidebar { -fx-background-color: linear-gradient(to bottom, #241204, #160a01); -fx-padding: 18 14 14 14; -fx-border-color: transparent -bronze transparent transparent; }
