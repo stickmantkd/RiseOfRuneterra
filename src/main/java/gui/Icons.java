@@ -9,6 +9,7 @@ public final class Icons {
     public static final String PLAY = "M5 3 h10 v14 h-10 z M10 13 v-6 M7.5 9.5 l2.5 -2.5 l2.5 2.5";
     public static final String ABILITY = "M11 2 L5 11 h5 L9 18 L15 9 h-5 z";
     public static final String OBJECTIVE = "M10 3 a7 7 0 1 0 0.01 0 M10 7 a3 3 0 1 0 0.01 0";
+    public static final String END_TURN = "M3 10 h11 M10 5.5 l4.5 4.5 l-4.5 4.5 M17 4 v12";
     public static final String DECK = "M3 6 l7 -3 l7 3 l-7 3 z M3 10 l7 3 l7 -3 M3 14 l7 3 l7 -3";
     public static final String DISCARD = "M4 6 h12 M8 6 v-2 h4 v2 M5.5 6 l1 11 h7 l1 -11";
     public static final String TROPHY = "M6 3 h8 v5 a4 4 0 0 1 -8 0 z M6 5 h-3 a3 3 0 0 0 3 3 M14 5 h3 a3 3 0 0 1 -3 3 M10 12 v3 M7 17 h6";

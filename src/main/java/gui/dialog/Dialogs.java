@@ -84,6 +84,13 @@ public final class Dialogs {
                 button("No", "quiet", () -> close.accept(false))));
     }
 
+    /** Asks before something that cannot be undone. */
+    public static boolean confirmAction(String title, String message, String action) {
+        return Overlay.ask(false, close -> panel(title, message, null,
+                button(action, "primary", () -> close.accept(true)),
+                button("Cancel", "quiet", () -> close.accept(false))));
+    }
+
     public static boolean challenge(Player challenger, Player challenged, BaseCard card) {
         return Overlay.ask(false, close -> panel("Challenge " + card.getName() + "?",
                 challenger.getName() + ": " + challenged.getName() + " is playing this Hero. Spend a Challenge card to roll against them?",

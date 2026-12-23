@@ -32,10 +32,11 @@ public final class Rulebook {
                 new Rule("When it is checked", "The game checks after each action of the player whose turn it is. If another player's card completes your party, you win after the first action of your own turn."),
                 new Rule("Full party", "A party has 5 Hero places. A repeated class blocks the class win until you make room for the missing one.")));
         CHAPTERS.put("Your turn", List.of(
-                new Rule("Action points", "You have 3 action points each turn. The turn ends when they are used up. Points are not saved for later."),
+                new Rule("Action points", "You have 3 action points each turn. The turn ends when they are used up, or when you press End turn. Points are not saved for later."),
                 new Rule("For 1 point", "Draw a card, play a Hero, Item or Magic card, or use the ability of a Hero in your party."),
                 new Rule("For 2 points", "Attack an objective. The points are spent whether you win or lose."),
                 new Rule("Free actions", "When a card says you may play something for free, it costs no action points."),
+                new Rule("Shortcuts", "D draws a card, E ends your turn, M mutes the sound, H opens the quick guide, F11 switches full screen, and Esc opens the menu or closes a panel."),
                 new Rule("Cancelling", "If you cancel before choosing a target, a Magic or Item card returns to your hand and costs nothing. An ability that was already rolled is used up.")));
         CHAPTERS.put("Cards", List.of(
                 new Rule("Heroes", "A Hero joins your party and rolls for its ability at once, for free. Later, you can use the ability once per turn for 1 action point, even if the roll fails."),

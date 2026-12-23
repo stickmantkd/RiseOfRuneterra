@@ -221,6 +221,16 @@ public class GameEngine {
     }
 
     /**
+     * Gives up the player's remaining action points, which ends their turn.
+     */
+    public static void endTurn(Player player) {
+        if (!isGameActive) return;
+        player.setActionPoint(0);
+        ui().showDetail(player.getName() + " ended the turn early.");
+        ui().refresh();
+    }
+
+    /**
      * Allows the player to activate a specific hero's ability.
      * Costs 1 Action Point.
      * @param player    The player owning the hero.

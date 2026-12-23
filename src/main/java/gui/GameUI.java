@@ -111,6 +111,7 @@ public class GameUI extends Application {
             }
             case F11 -> stage.setFullScreen(!stage.isFullScreen());
             case D -> { if (board) later(Turn::draw); }
+            case E -> { if (board) later(Turn::end); }
             case H -> { if (!Overlay.isOpen()) later(Dialogs::help); }
             case M -> { if (board) ((BoardView) screen.getChildren().get(0)).toggleMute(); }
             default -> { return; }

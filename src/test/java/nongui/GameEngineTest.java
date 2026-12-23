@@ -149,6 +149,16 @@ class GameEngineTest extends GameTestBase {
     }
 
     @Test
+    void endingTheTurnGivesUpTheRemainingPoints() {
+        GameEngine.drawCard(p1);
+        GameEngine.endTurn(p1);
+        assertEquals(0, p1.getActionPoint());
+        GameEngine.nextTurn();
+        assertSame(p2, GameEngine.getCurrentPlayer());
+        assertEquals(3, p2.getActionPoint());
+    }
+
+    @Test
     void turnBonusesEndWithTheTurn() {
         p1.setRollBonus(5);
         p1.setUnchallengeable(true);

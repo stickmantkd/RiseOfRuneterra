@@ -50,6 +50,15 @@ public final class Turn {
         });
     }
 
+    public static void end() {
+        run(() -> {
+            int left = current().getActionPoint();
+            if (Dialogs.confirmAction("End your turn?", "You lose " + (left == 1 ? "1 action point" : left + " action points") + ". Points are not saved for later.", "End turn")) {
+                GameEngine.endTurn(current());
+            }
+        });
+    }
+
     // --- Actions from clicking a card ---
 
     static void openHandCard(BaseCard card) {

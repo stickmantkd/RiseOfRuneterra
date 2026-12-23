@@ -49,6 +49,8 @@ final class Sidebar extends VBox {
         ability = action("Use an ability", "1 AP", Icons.ABILITY, Turn::chooseAbility);
         objective = action("Try an objective", "2 AP", Icons.OBJECTIVE, Turn::chooseObjective);
 
+        Button endTurn = action("End turn", "", Icons.END_TURN, Turn::end);
+
         deck = action("Deck", "", Icons.DECK, () -> Dialogs.pile("Cards left in the deck",
                 "The deck is empty. The discard pile is shuffled in on the next draw.", GameEngine.deck.getGameDeck()));
         discard = action("Discard pile", "", Icons.DISCARD, () -> Dialogs.pile("Discard pile",
@@ -61,7 +63,7 @@ final class Sidebar extends VBox {
         Button menu = Dialogs.button("Menu", "quiet", GameUI::pause);
         HBox tools = new HBox(8, help, mute, menu);
 
-        getChildren().addAll(turn, gap(6), draw, play, ability, objective, gap(6), deck, discard, objectives, gap(6), log(), tools);
+        getChildren().addAll(turn, gap(6), draw, play, ability, objective, endTurn, gap(6), deck, discard, objectives, gap(6), log(), tools);
         update();
     }
 

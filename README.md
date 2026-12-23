@@ -6,7 +6,7 @@ A card game for two to six players on one computer, built with Java and JavaFX. 
 
 ## How to play
 
-Players take turns. Each turn gives you 3 action points (AP).
+Players take turns. Each turn gives you 3 action points (AP). Press End turn to stop early.
 
 | Action | Cost |
 |---|---|
