@@ -52,6 +52,7 @@ class GuiSmokeTest {
         new Thread(() -> Application.launch(GameUI.class)).start();
 
         Scene scene = waitForScene();
+        Settings.setFastRolls(random.nextBoolean()); // test with and without animations
         long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(SECONDS);
         while (System.nanoTime() < end && errors.isEmpty()) {
             Platform.runLater(() -> press(scene, false));

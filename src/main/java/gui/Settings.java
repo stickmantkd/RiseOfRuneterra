@@ -22,7 +22,7 @@ public final class Settings {
     public static double music() { return music; }
     public static boolean muted() { return muted; }
 
-    /** Skips the dice animation. */
+    /** Skips dice and card animations. */
     public static boolean fastRolls() { return fastRolls; }
 
     public static void setEffects(double value) {

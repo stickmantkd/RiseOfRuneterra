@@ -320,7 +320,7 @@ public final class Dialogs {
             CheckBox mute = new CheckBox("Mute all sound");
             mute.setSelected(Settings.muted());
             mute.selectedProperty().addListener((o, was, now) -> Settings.setMuted(now));
-            CheckBox fast = new CheckBox("Skip dice animations");
+            CheckBox fast = new CheckBox("Skip animations");
             fast.setSelected(Settings.fastRolls());
             fast.selectedProperty().addListener((o, was, now) -> Settings.setFastRolls(now));
 

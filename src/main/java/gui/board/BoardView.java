@@ -10,8 +10,6 @@ import nongui.baseentity.Player;
 import nongui.baseentity.cards.HeroCard.HeroCard;
 import nongui.baseentity.properties.UnitClass;
 import nongui.gamelogic.GameEngine;
-import javafx.animation.Interpolator;
-import javafx.animation.TranslateTransition;
 import javafx.application.Platform;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
@@ -21,11 +19,8 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-import javafx.util.Duration;
 
-import java.util.Collections;
 import java.util.HashSet;
-import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Set;
 
@@ -51,15 +46,15 @@ public final class BoardView extends HBox {
     private final Sidebar sidebar = new Sidebar();
     private final VBox table = new VBox();
 
-    /** Cards in the last drawn hand, to animate only the new ones. */
-    private Set<BaseCard> lastHand = Set.of();
+    private final CardMotion motion = new CardMotion(this);
     private Player lastPlayer;
+    private boolean lastHidden = true;
 
     public BoardView() {
         getStyleClass().add("board");
         table.getStyleClass().add("table");
         HBox.setHgrow(table, Priority.ALWAYS);
-        getChildren().addAll(sidebar, table);
+        getChildren().addAll(sidebar, table, motion.ghostLayer());
         instance = this;
         rebuild();
     }
@@ -92,6 +87,8 @@ public final class BoardView extends HBox {
     /** Draws the whole table from the current game state. */
     public void rebuild() {
         Player current = GameEngine.getCurrentPlayer();
+        boolean sameTurn = current == lastPlayer && !handHidden && !lastHidden;
+        motion.remember(sameTurn);
         sidebar.update();
         sidebar.setDisable(Targeting.isActive());
 
@@ -103,6 +100,9 @@ public final class BoardView extends HBox {
             opponents.getChildren().add(compact ? compactOpponent(player) : opponent(player));
         }
         table.getChildren().setAll(opponents, objectives(current), party(current), hand(current));
+        motion.play(sameTurn, sidebar.deckButton(), sidebar.discardButton());
+        lastPlayer = current;
+        lastHidden = handHidden;
     }
 
     // ==========================================
@@ -129,8 +129,9 @@ public final class BoardView extends HBox {
     }
 
     /** A Hero on the table. While a target is being chosen, only valid Heroes can be clicked. */
-    private static CardView tableHero(HeroCard hero, double width, Runnable open) {
+    private CardView tableHero(HeroCard hero, double width, Runnable open) {
         CardView view = CardView.of(hero, width);
+        motion.add(hero, view);
         if (!Targeting.isActive()) return view.onSelect(open);
         if (!Targeting.isValid(hero)) return view.dimmed();
         view.getStyleClass().add("target");
@@ -260,27 +261,13 @@ public final class BoardView extends HBox {
             view.setLayoutX(i * step);
             view.setLayoutY(12);
             row.getChildren().add(view);
-            if (!handHidden && player == lastPlayer && !lastHand.contains(card)) slideIn(view);
+            if (!handHidden) motion.add(card, view);
         }
 
-        if (!handHidden) {
-            Set<BaseCard> seen = Collections.newSetFromMap(new IdentityHashMap<>());
-            seen.addAll(cards);
-            lastHand = seen;
-            lastPlayer = player;
-        }
         StackPane box = new StackPane(cards.isEmpty() ? new Label("Your hand is empty. Draw a card.") : row);
         box.getStyleClass().add("hand");
         box.setMinHeight(HAND * CardView.RATIO + 26);
         return box;
-    }
-
-    private static void slideIn(CardView view) {
-        TranslateTransition slide = new TranslateTransition(Duration.millis(240), view);
-        slide.setFromY(46);
-        slide.setToY(0);
-        slide.setInterpolator(Interpolator.SPLINE(0.16, 1, 0.3, 1));
-        slide.play();
     }
 
     private static Label styled(String text, String styleClass) {

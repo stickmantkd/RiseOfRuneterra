@@ -62,7 +62,7 @@ The rule tests cover turns, challenges, objectives and card effects. One of them
 
 ## Sound
 
-The dice, click and hover sounds come from the course version. All other effects and the music are synthesized by [`tools/make_sounds.py`](tools/make_sounds.py). Volume, mute and a setting to skip dice animations are under Settings.
+The dice, click and hover sounds come from the course version. All other effects and the music are synthesized by [`tools/make_sounds.py`](tools/make_sounds.py). Volume, mute and a setting to skip animations are under Settings.
 
 ## Credits
 

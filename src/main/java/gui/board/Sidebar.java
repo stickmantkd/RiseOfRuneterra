@@ -65,6 +65,10 @@ final class Sidebar extends VBox {
         update();
     }
 
+    Button deckButton() { return deck; }
+
+    Button discardButton() { return discard; }
+
     /** Matches the column to the current game state. */
     void update() {
         Player player = GameEngine.getCurrentPlayer();
