@@ -23,7 +23,7 @@ public class BaronNashor extends Objective {
                 "Baron Nashor",
                 "His barony is rather small. Just large enough to accommodate only him, really.",
                 10,
-                12
+                20
         );
         setRequirementDescription("At least 3 Heroes in your party.");
         setPrizeDescription("Draw 5 cards.");

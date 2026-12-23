@@ -25,7 +25,7 @@ public class GreaterMurkWolf extends Objective {
                 "Greater Murk Wolf",
                 "A vicious, two-headed apex predator stalking the jungle.",
                 8,
-                12
+                20
         );
         setRequirementDescription("A Mage Hero in your party.");
         setPrizeDescription("Each time you draw a Magic card, you may play it for free.");

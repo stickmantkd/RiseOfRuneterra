@@ -25,7 +25,7 @@ public class InfernalDrake extends Objective {
                 "Infernal Drake",
                 "The flames of war fuel your power and destruction.",
                 8,
-                12
+                20
         );
         setRequirementDescription("A Fighter Hero in your party.");
         setPrizeDescription("Add 1 to all of your challenge rolls.");

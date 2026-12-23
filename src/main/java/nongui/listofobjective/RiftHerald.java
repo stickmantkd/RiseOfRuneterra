@@ -25,7 +25,7 @@ public class RiftHerald extends Objective {
                 "Rift Herald",
                 "Shelly is ready to charge and shatter their defenses.",
                 8,
-                12
+                20
         );
         setRequirementDescription("An Assassin Hero in your party.");
         setPrizeDescription("Heroes you play cannot be challenged.");

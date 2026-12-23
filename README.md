@@ -67,6 +67,10 @@ The rule tests cover turns, challenges, objectives and card effects. One of them
 
 The dice, click and hover sounds come from the course version. All other effects and the music are synthesized by [`tools/make_sounds.py`](tools/make_sounds.py). Volume, mute, large text and a setting to skip animations are under Settings.
 
+## Team
+
+[@stickmantkd](https://github.com/stickmantkd), [@ZuBoDoggo](https://github.com/ZuBoDoggo), [@Sira-exe](https://github.com/Sira-exe) and [@TsukiTaggy](https://github.com/TsukiTaggy) made the original course version together.
+
 ## Credits
 
 This started as a team project of four for the Programming Methodology course at Chulalongkorn University (CEDT), finished in March 2026. [@stickmantkd](https://github.com/stickmantkd) worked mainly on the turn engine, dice and modifier rules, and parts of the interface.

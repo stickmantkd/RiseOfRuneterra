@@ -25,7 +25,7 @@ public class RedBrambleback extends Objective {
                 "Red Brambleback",
                 "The Crest of Cinders empowers your strikes with burning fury.",
                 8,
-                12
+                20
         );
         setRequirementDescription("A Tank Hero in your party.");
         setPrizeDescription("Each time you draw a Modifier card, draw another card.");

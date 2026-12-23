@@ -25,7 +25,7 @@ public class FreljordianYeti extends Objective {
                 "Freljordian Yeti",
                 "A massive, relentless beast from the Howling Abyss.",
                 8,
-                12
+                20
         );
         setRequirementDescription("A Marksman Hero in your party.");
         setPrizeDescription("Each time you draw an Item, you may play it for free.");

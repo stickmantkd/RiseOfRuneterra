@@ -25,7 +25,7 @@ public class BlueSentinel extends Objective {
                 "Blue Sentinel",
                 "The Crest of Insight grants you ultimate clarity and magical prowess.",
                 8,
-                12
+                20
         );
         setRequirementDescription("A Support Hero in your party.");
         setPrizeDescription("Add 1 to every roll for your Heroes' abilities.");

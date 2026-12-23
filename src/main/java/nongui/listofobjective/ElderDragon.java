@@ -24,7 +24,7 @@ public class ElderDragon extends Objective {
                 "Elder Dragon",
                 "The Aspect of Dragon transcends all, granting absolute authority.",
                 10,
-                12
+                20
         );
         setRequirementDescription("At least 4 Heroes in your party.");
         setPrizeDescription("You have 1 more action point every turn.");
