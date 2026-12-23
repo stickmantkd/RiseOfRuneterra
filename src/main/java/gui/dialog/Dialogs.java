@@ -36,8 +36,8 @@ import java.util.stream.IntStream;
 /** Every panel that asks the players something or explains something. */
 public final class Dialogs {
 
-    private static final double CARD = 112;
-    private static final double GAP = 12;
+    static final double CARD = 112;
+    static final double GAP = 12;
 
     private Dialogs() {}
 
@@ -88,40 +88,6 @@ public final class Dialogs {
                 centered(CardView.of(card, 150)),
                 button("Challenge", "primary", () -> close.accept(true)),
                 button("Let it pass", "quiet", () -> close.accept(false))));
-    }
-
-    /** What a player decided in the modifier step. */
-    public record ModifierChoice(int handIndex, int effect) {
-        static final ModifierChoice PASS = new ModifierChoice(-1, -1);
-    }
-
-    public static ModifierChoice modifier(Player acting, Player roller, String purpose, int target) {
-        String need = target > 0 ? ", needs " + target + " or more" : "";
-        return Overlay.ask(ModifierChoice.PASS, close -> {
-            FlowPane row = new FlowPane(GAP, GAP);
-            row.setAlignment(Pos.CENTER);
-            row.setPrefWrapLength(5 * (CARD + GAP));
-            for (int i = 0; i < acting.getCardsInHand().size(); i++) {
-                if (!(acting.getCardsInHand().get(i) instanceof ModifierCard card)) continue;
-                int index = i;
-                HBox effects = new HBox(6);
-                effects.setAlignment(Pos.CENTER);
-                // A side worth 0 does nothing, so it is not offered.
-                if (card.getPositiveModifier() != 0) {
-                    effects.getChildren().add(button("+" + card.getPositiveModifier(), "raise", () -> close.accept(new ModifierChoice(index, 0))));
-                }
-                if (card.getNegativeModifier() != 0) {
-                    effects.getChildren().add(button("−" + Math.abs(card.getNegativeModifier()), "lower", () -> close.accept(new ModifierChoice(index, 1))));
-                }
-                VBox column = new VBox(8, CardView.of(card, CARD), effects);
-                column.setAlignment(Pos.CENTER);
-                row.getChildren().add(column);
-            }
-            String whose = acting == roller ? "Your" : roller.getName() + "'s";
-            return panel(acting.getName() + ", change this roll?",
-                    purpose + ": " + whose + " roll is " + roller.getCurrentRoll() + need + ".", row,
-                    button("Pass", "primary", () -> close.accept(ModifierChoice.PASS)));
-        });
     }
 
     /** Waits for another player to take over the screen. */
@@ -313,7 +279,7 @@ public final class Dialogs {
         return button;
     }
 
-    private static Region panel(String title, String message, Node content, Button... buttons) {
+    static Region panel(String title, String message, Node content, Button... buttons) {
         VBox panel = new VBox(16, styled(new Label(title), "title"));
         panel.getStyleClass().add("panel");
         panel.setMinWidth(420);

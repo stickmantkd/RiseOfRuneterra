@@ -121,6 +121,8 @@
 .panel.hand-over .label { -fx-alignment: center; -fx-text-alignment: center; -fx-max-width: 520px; }
 .panel.hand-over .title { -fx-font-size: 38px; }
 .roll-sum { -fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: -gold; }
+.passing { -fx-text-fill: #8ce8a4; }
+.failing { -fx-text-fill: #ffa898; }
 .roll-total { -fx-font-size: 52px; -fx-font-weight: bold; -fx-text-fill: -gold; }
 .die { -fx-background-color: #b89a5a, #f8f0d8; -fx-background-insets: 0, 2; -fx-background-radius: 14, 12; -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.7), 12, 0.1, 0, 5); }
 .pip { -fx-fill: #241204; }

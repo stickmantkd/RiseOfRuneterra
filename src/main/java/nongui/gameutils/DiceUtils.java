@@ -89,7 +89,7 @@ public final class DiceUtils {
         String breakdown = dice1 + " + " + dice2 + bonuses.text + " = " + total;
         GameEngine.ui().showRoll(player, purpose, dice1, dice2, breakdown, total, target);
 
-        total = ModifierUtils.TriggerModifier(total, player);
+        total = ModifierUtils.applyModifiers(total, player);
         player.setCurrentRoll(total);
         return total;
     }

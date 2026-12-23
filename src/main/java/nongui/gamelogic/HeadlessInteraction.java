@@ -2,7 +2,6 @@ package nongui.gamelogic;
 
 import nongui.baseentity.BaseCard;
 import nongui.baseentity.Player;
-import nongui.baseentity.cards.ModifierCard.ModifierCard;
 
 import java.util.List;
 
@@ -25,10 +24,7 @@ public class HeadlessInteraction implements GameInteraction {
     public boolean confirmChallenge(Player challenger, Player challenged, BaseCard card) { return false; }
 
     @Override
-    public int chooseModifier(Player acting, Player target) { return -1; }
-
-    @Override
-    public int chooseModifierEffect(Player acting, ModifierCard modifier) { return 0; }
+    public ModifierPlay chooseModifier(Player roller) { return null; }
 
     @Override
     public void showChallenge(Player challenger, Player challenged, BaseCard card) { }

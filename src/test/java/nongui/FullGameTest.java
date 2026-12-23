@@ -93,14 +93,13 @@ class FullGameTest {
         public boolean confirmChallenge(Player challenger, Player challenged, BaseCard card) { return random.nextBoolean(); }
 
         @Override
-        public int chooseModifier(Player acting, Player target) {
-            for (int i = 0; i < acting.getCardsInHand().size(); i++) {
-                if (acting.getCardsInHand().get(i) instanceof ModifierCard && random.nextInt(3) == 0) return i;
+        public ModifierPlay chooseModifier(Player roller) {
+            for (Player player : GameEngine.players) {
+                for (BaseCard card : player.getCardsInHand()) {
+                    if (card instanceof ModifierCard modifier && random.nextInt(6) == 0) return new ModifierPlay(player, modifier, random.nextInt(2));
+                }
             }
-            return -1;
+            return null;
         }
-
-        @Override
-        public int chooseModifierEffect(Player acting, ModifierCard modifier) { return random.nextInt(3) - 1; }
     }
 }

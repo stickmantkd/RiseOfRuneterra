@@ -157,12 +157,11 @@ class CardEffectTest extends GameTestBase {
     @Test
     void modifierChangesTheRollAndTankLeaderAddsOne() {
         p2.setOwnedLeader(new LeaderCard("Test", "", UnitClass.Tank));
-        p2.addCardToHand(new Deny());
+        ModifierCard deny = new Deny();
+        p2.addCardToHand(deny);
         GameEngine.setInteraction(new ScriptedPlayer() {
             @Override
-            public int chooseModifier(Player acting, Player target) { return acting.handIsEmpty() ? -1 : 0; }
-            @Override
-            public int chooseModifierEffect(Player acting, ModifierCard modifier) { return 1; }
+            public ModifierPlay chooseModifier(Player roller) { return p2.handIsEmpty() ? null : new ModifierPlay(p2, deny, 1); }
         });
         dice(6, 6);
         assertEquals(12 - 4 - 1, DiceUtils.rollForObjective(p1, "Test", 8));

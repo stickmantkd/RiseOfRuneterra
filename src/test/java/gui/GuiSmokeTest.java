@@ -39,7 +39,7 @@ class GuiSmokeTest {
     private static final int SECONDS = 25;
 
     private static final Set<String> BROWSING =
-            Set.of("", "Close", "Cancel", "Deck", "Discard pile", "Objectives", "How to play", "Change players");
+            Set.of("", "Close", "Cancel", "Deck", "Discard pile", "Objectives", "How to play", "Change players", "Back", "Hold to see your cards");
 
     private final Random random = new Random(Long.getLong("ror.seed", 11));
     private final Map<String, Integer> pressed = new TreeMap<>();
@@ -103,7 +103,7 @@ class GuiSmokeTest {
         // Mostly make real moves instead of only opening and closing panels.
         List<Node> moves = new ArrayList<>(targets);
         List<Node> closing = new ArrayList<>(targets);
-        closing.removeIf(n -> !(n instanceof Button b && ("Close".equals(b.getText()) || "Cancel".equals(b.getText()))));
+        closing.removeIf(n -> !(n instanceof Button b && List.of("Close", "Cancel", "Back", "Nobody, continue").contains(b.getText())));
         // Cards are choices only in panels without a Close button. Elsewhere they just show details.
         boolean viewer = closing.stream().anyMatch(n -> "Close".equals(((Button) n).getText()));
         moves.removeIf(n -> n instanceof Button b ? BROWSING.contains(b.getText()) : viewer || !Overlay.isOpen());

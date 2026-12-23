@@ -41,18 +41,19 @@ public interface GameInteraction {
     boolean confirmChallenge(Player challenger, Player challenged, BaseCard card);
 
     /**
-     * Asks a player for a Modifier card to use on a roll.
+     * A Modifier card someone wants to use on the current roll.
      *
-     * @return The card's index in the acting player's hand, or -1 to pass.
+     * @param effect 0 for the positive effect, 1 for the negative effect.
      */
-    int chooseModifier(Player acting, Player target);
+    record ModifierPlay(Player player, ModifierCard card, int effect) { }
 
     /**
-     * Asks which side of a Modifier card to use.
+     * Asks the whole table whether anyone wants to change a roll. It is asked again
+     * after every card played.
      *
-     * @return 0 for the positive effect, 1 for the negative effect, or -1 if cancelled.
+     * @return The card to play, or null once nobody wants to change the roll.
      */
-    int chooseModifierEffect(Player acting, ModifierCard modifier);
+    ModifierPlay chooseModifier(Player roller);
 
     // --- Events ---
 

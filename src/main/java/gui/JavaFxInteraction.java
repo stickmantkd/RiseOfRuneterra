@@ -5,10 +5,10 @@ import gui.board.BoardView;
 import gui.board.GameLog;
 import gui.dialog.Dialogs;
 import gui.dialog.DiceOverlay;
+import gui.dialog.ModifierDialog;
 import gui.dialog.Overlay;
 import nongui.baseentity.BaseCard;
 import nongui.baseentity.Player;
-import nongui.baseentity.cards.ModifierCard.ModifierCard;
 import nongui.gamelogic.GameEngine;
 import nongui.gamelogic.GameEvent;
 import nongui.gamelogic.GameInteraction;
@@ -23,7 +23,6 @@ public class JavaFxInteraction implements GameInteraction {
     // The roll being decided, so the modifier step can explain it.
     private String rollPurpose = "";
     private int rollTarget;
-    private int modifierEffect;
 
     private Player challenged;
     private BaseCard challengedCard;
@@ -50,16 +49,8 @@ public class JavaFxInteraction implements GameInteraction {
     }
 
     @Override
-    public int chooseModifier(Player acting, Player target) {
-        Dialogs.ModifierChoice choice = Dialogs.modifier(acting, target, rollPurpose, rollTarget);
-        modifierEffect = choice.effect();
-        return choice.handIndex();
-    }
-
-    /** The card and its effect are chosen in one step, see {@link #chooseModifier}. */
-    @Override
-    public int chooseModifierEffect(Player acting, ModifierCard modifier) {
-        return modifierEffect;
+    public ModifierPlay chooseModifier(Player roller) {
+        return ModifierDialog.ask(roller, rollPurpose, rollTarget);
     }
 
     @Override
