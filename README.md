@@ -6,12 +6,12 @@ A card game for two to six players on one computer, built with Java and JavaFX. 
 
 - [How to play](#how-to-play)
 - [Run it](#run-it)
-- [Patch notes](#patch-notes)
 - [How the code is organized](#how-the-code-is-organized)
 - [Tests](#tests)
 - [Sound](#sound)
 - [Team](#team)
 - [Credits](#credits)
+- [Patch notes](#patch-notes)
 
 ![Game board](screenshots/board.png)
 
@@ -49,6 +49,42 @@ You need JDK 24. Gradle downloads everything else.
 ```
 
 On Windows, use `gradlew.bat` instead of `./gradlew`.
+
+## How the code is organized
+
+| Package | Contents |
+|---|---|
+| `nongui` | Game rules: turn engine, cards, dice, challenges and objectives |
+| `gui` | JavaFX screens, board, dialogs, settings and sound |
+
+The rules never open a window. When they need a decision or have something to show, they call the [`GameInteraction`](src/main/java/nongui/gamelogic/GameInteraction.java) interface:
+
+- `JavaFxInteraction` asks the players on the game board.
+- `HeadlessInteraction` answers automatically, so tests can play without a screen.
+
+The rules still use JavaFX's observable lists, so the board can follow changes to hands and decks.
+
+## Tests
+
+The rule tests cover turns, challenges, objectives and card effects. One of them plays 200 full games with random choices and checks after every action that no card has been lost or copied. A separate test presses random buttons and cards in the real window.
+
+## Sound
+
+The dice, click and hover sounds come from the course version. All other effects and the music are synthesized by [`tools/make_sounds.py`](tools/make_sounds.py). Volume, mute, large text and a setting to skip animations are under Settings.
+
+## Team
+
+[@stickmantkd](https://github.com/stickmantkd), [@ZuBoDoggo](https://github.com/ZuBoDoggo), [@Sira-exe](https://github.com/Sira-exe) and [@TsukiTaggy](https://github.com/TsukiTaggy) made the original course version together.
+
+## Credits
+
+This started as a team project of four for the Programming Methodology course at Chulalongkorn University (CEDT), finished in March 2026. [@stickmantkd](https://github.com/stickmantkd) worked mainly on the turn engine, dice and modifier rules, and parts of the interface.
+
+After the course, @stickmantkd fixed gameplay bugs, separated the rules from the interface, redesigned the interface, added sound and wrote the tests, using Claude Code.
+
+- Some of the course version was written with help from Google Gemini.
+- The rules are based on *Here to Slay* by Unstable Games.
+- League of Legends characters and artwork belong to Riot Games. This is an unofficial student project, not endorsed by Riot Games or Unstable Games, and it is not for commercial use.
 
 ## Patch notes
 
@@ -163,39 +199,3 @@ Versions follow [Semantic Versioning](https://semver.org): the first number chan
 
 ### 0.1.0
 - First look at the board, with player areas, cards and objectives.
-
-## How the code is organized
-
-| Package | Contents |
-|---|---|
-| `nongui` | Game rules: turn engine, cards, dice, challenges and objectives |
-| `gui` | JavaFX screens, board, dialogs, settings and sound |
-
-The rules never open a window. When they need a decision or have something to show, they call the [`GameInteraction`](src/main/java/nongui/gamelogic/GameInteraction.java) interface:
-
-- `JavaFxInteraction` asks the players on the game board.
-- `HeadlessInteraction` answers automatically, so tests can play without a screen.
-
-The rules still use JavaFX's observable lists, so the board can follow changes to hands and decks.
-
-## Tests
-
-The rule tests cover turns, challenges, objectives and card effects. One of them plays 200 full games with random choices and checks after every action that no card has been lost or copied. A separate test presses random buttons and cards in the real window.
-
-## Sound
-
-The dice, click and hover sounds come from the course version. All other effects and the music are synthesized by [`tools/make_sounds.py`](tools/make_sounds.py). Volume, mute, large text and a setting to skip animations are under Settings.
-
-## Team
-
-[@stickmantkd](https://github.com/stickmantkd), [@ZuBoDoggo](https://github.com/ZuBoDoggo), [@Sira-exe](https://github.com/Sira-exe) and [@TsukiTaggy](https://github.com/TsukiTaggy) made the original course version together.
-
-## Credits
-
-This started as a team project of four for the Programming Methodology course at Chulalongkorn University (CEDT), finished in March 2026. [@stickmantkd](https://github.com/stickmantkd) worked mainly on the turn engine, dice and modifier rules, and parts of the interface.
-
-After the course, @stickmantkd fixed gameplay bugs, separated the rules from the interface, redesigned the interface, added sound and wrote the tests, using Claude Code.
-
-- Some of the course version was written with help from Google Gemini.
-- The rules are based on *Here to Slay* by Unstable Games.
-- League of Legends characters and artwork belong to Riot Games. This is an unofficial student project, not endorsed by Riot Games or Unstable Games, and it is not for commercial use.
