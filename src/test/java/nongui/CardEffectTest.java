@@ -156,6 +156,24 @@ class CardEffectTest extends GameTestBase {
         assertEquals(1, discardPile().size());
     }
 
+    /** The class symbol on an objective must match what it really accepts. */
+    @Test
+    void objectivesAcceptTheClassTheyShow() {
+        GameSetup.initializeObjective();
+        int checked = 0;
+        for (Objective objective : GameEngine.objectiveDeck.getObjectiveDeck()) {
+            if (objective.getRequiredClass() == null) continue;
+            for (UnitClass unitClass : UnitClass.values()) {
+                Player player = new Player("Test");
+                HeroCard hero = place(player, new Braum());
+                hero.setUnitClass(unitClass);
+                assertEquals(unitClass == objective.getRequiredClass(), objective.canTry(player), objective.getName());
+            }
+            checked++;
+        }
+        assertTrue(checked >= 6);
+    }
+
     /** The packaged jar is case-sensitive even on Windows, so exact names matter. */
     @Test
     void everyCardHasArtworkWithTheExactFileName() throws Exception {

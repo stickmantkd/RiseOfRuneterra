@@ -49,6 +49,11 @@ public class GreaterMurkWolf extends Objective {
     }
 
     @Override
+    public UnitClass getRequiredClass() {
+        return UnitClass.Mage;
+    }
+
+    @Override
     public void grantPrize(Player player) {
         GameEngine.ui().showStatus("Prize: " + getPrizeDescription());
         player.setCanPlayMagicInstantly(true);

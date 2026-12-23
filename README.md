@@ -22,6 +22,8 @@ Players take turns. Each turn gives you 3 action points (AP).
 - **Challenge cards** can stop another player from playing a Hero. Both players roll, and the challenger wins ties.
 - **Hands are hidden.** The active player sits at the bottom of the table, and the game asks you to pass the screen between turns.
 
+Each class has its own symbol: dagger (Assassin), axe (Fighter), hat (Mage), crosshair (Marksman), heart (Support) and shield (Tank). A symbol on an objective shows the class you need.
+
 Click any card to read it and use it. Objectives you can attempt have a green border. Press H in the game for the rules and shortcuts.
 
 The game has 18 Heroes, 6 leaders, 8 objectives and a 107-card deck.

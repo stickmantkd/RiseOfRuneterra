@@ -49,6 +49,11 @@ public class InfernalDrake extends Objective {
     }
 
     @Override
+    public UnitClass getRequiredClass() {
+        return UnitClass.Fighter;
+    }
+
+    @Override
     public void grantPrize(Player player) {
         GameEngine.ui().showStatus("Prize: " + getPrizeDescription());
         player.addPermanentChallengeBonus(1);

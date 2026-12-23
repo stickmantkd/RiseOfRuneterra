@@ -49,6 +49,11 @@ public class BlueSentinel extends Objective {
     }
 
     @Override
+    public UnitClass getRequiredClass() {
+        return UnitClass.Support;
+    }
+
+    @Override
     public void grantPrize(Player player) {
         GameEngine.ui().showStatus("Prize: " + getPrizeDescription());
         player.addPermanentAbilityBonus(1);

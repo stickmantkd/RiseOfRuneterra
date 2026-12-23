@@ -1,6 +1,7 @@
 package gui.board;
 
 import gui.card.CardView;
+import gui.card.ClassIcon;
 import gui.dialog.Dialogs;
 import nongui.baseentity.BaseCard;
 import nongui.baseentity.Objective;
@@ -176,13 +177,14 @@ public final class BoardView extends HBox {
         HBox first = new HBox(6), second = new HBox(6);
         for (UnitClass unitClass : UnitClass.values()) {
             Label chip = styled(unitClass.toString(), have.contains(unitClass) ? "class-have" : "class-missing");
+            chip.setGraphic(ClassIcon.of(unitClass, 20));
             (unitClass.ordinal() < 3 ? first : second).getChildren().add(chip);
         }
         VBox box = new VBox(6,
                 styled("Classes: " + have.size() + " of 6", "fact-name"), first, second,
                 styled("Objectives: " + player.getOwnedObjectiveCount() + " of 3", "fact-name"));
         box.setAlignment(Pos.CENTER_LEFT);
-        box.setMinWidth(260);
+        box.setMinWidth(330);
         return box;
     }
 

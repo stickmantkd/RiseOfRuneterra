@@ -1,5 +1,6 @@
 package nongui.baseentity;
 
+import nongui.baseentity.properties.UnitClass;
 import nongui.gamelogic.GameEngine;
 
 import static nongui.gameutils.DiceUtils.*;
@@ -90,6 +91,15 @@ public abstract class Objective {
     public boolean canTry(Player player) {
         // To be implemented in subclasses (e.g., Check for Hero Classes)
         return true;
+    }
+
+    /**
+     * The class this objective asks for.
+     *
+     * @return The required class, or null if any Heroes will do.
+     */
+    public UnitClass getRequiredClass() {
+        return null;
     }
 
     /**

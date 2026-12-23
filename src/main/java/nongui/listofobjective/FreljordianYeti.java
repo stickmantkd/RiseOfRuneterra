@@ -49,6 +49,11 @@ public class FreljordianYeti extends Objective {
     }
 
     @Override
+    public UnitClass getRequiredClass() {
+        return UnitClass.Maskman;
+    }
+
+    @Override
     public void grantPrize(Player player) {
         GameEngine.ui().showStatus("Prize: " + getPrizeDescription());
         player.setCanPlayItemInstantly(true);

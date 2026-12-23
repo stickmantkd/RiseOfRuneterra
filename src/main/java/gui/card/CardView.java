@@ -6,7 +6,9 @@ import nongui.baseentity.BaseCard;
 import nongui.baseentity.LeaderCard;
 import nongui.baseentity.Objective;
 import nongui.baseentity.cards.HeroCard.HeroCard;
+import nongui.baseentity.cards.Itemcard.ClassChangingItemCard;
 import nongui.baseentity.cards.ModifierCard.ModifierCard;
+import nongui.baseentity.properties.UnitClass;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Group;
@@ -47,9 +49,11 @@ public final class CardView extends StackPane {
         view.addName(card.getName(), card instanceof ModifierCard);
         if (card instanceof HeroCard hero) {
             view.addBadge(hero.getRollTarget() + "+");
+            view.addClass(hero.getUnitClass(), true);
             view.addItem(hero);
             view.setTip(card.getName() + " (" + hero.getUnitClass() + ")\n" + card.getAbilityDescription());
         } else {
+            if (card instanceof ClassChangingItemCard item) view.addClass(item.getNewClass(), false);
             view.setTip(card.getName() + "\n" + card.getAbilityDescription());
         }
         return view;
@@ -60,6 +64,7 @@ public final class CardView extends StackPane {
         view.getStyleClass().add("leader");
         view.addArt(ImageCache.leaderPath(leader.getName()), leader.getName());
         view.addName(leader.getName(), false);
+        view.addClass(leader.getUnitClass(), false);
         view.setTip(leader.getName() + " (leader, " + leader.getUnitClass() + ")\n" + leader.getAbilityDescription());
         return view;
     }
@@ -69,6 +74,7 @@ public final class CardView extends StackPane {
         view.addArt(ImageCache.objectivePath(objective.getName()), objective.getName());
         view.addName(objective.getName(), false);
         view.addBadge(objective.getMinTargetRoll() + "+");
+        if (objective.getRequiredClass() != null) view.addClass(objective.getRequiredClass(), true);
         view.setTip(objective.getName() + "\nNeeds: " + objective.getRequirementDescription());
         return view;
     }
@@ -165,6 +171,19 @@ public final class CardView extends StackPane {
         badge.getStyleClass().add("card-badge");
         badge.setStyle("-fx-font-size: " + Math.max(11, Math.min(cardWidth * 0.15, 20)) + "px;");
         pinToEdge(badge, Pos.TOP_LEFT);
+    }
+
+    /**
+     * Shows a class symbol on the left edge, which stays visible when cards overlap.
+     *
+     * @param belowBadge true to leave room for the roll target in the corner.
+     */
+    private void addClass(UnitClass unitClass, boolean belowBadge) {
+        double size = Math.max(19, Math.min(cardWidth * 0.23, 40));
+        StackPane icon = ClassIcon.of(unitClass, size);
+        pinToEdge(icon, Pos.TOP_LEFT);
+        double badgeHeight = Math.max(11, Math.min(cardWidth * 0.15, 20)) * 1.2 + 3;
+        StackPane.setMargin(icon, new Insets(belowBadge ? badgeHeight + 5 : 5, 0, 0, 4));
     }
 
     private void addItem(HeroCard hero) {

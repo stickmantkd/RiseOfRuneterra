@@ -49,6 +49,11 @@ public class RiftHerald extends Objective {
     }
 
     @Override
+    public UnitClass getRequiredClass() {
+        return UnitClass.Assassin;
+    }
+
+    @Override
     public void grantPrize(Player player) {
         GameEngine.ui().showStatus("Prize: " + getPrizeDescription());
         player.setPermanentlyUnchallengeable(true);

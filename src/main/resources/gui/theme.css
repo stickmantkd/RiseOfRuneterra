@@ -77,7 +77,18 @@
 .opponent .label { -fx-font-size: 12px; -fx-text-fill: #d8cda8; }
 .opponent .player-name { -fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: -gold; }
 .party { -fx-padding: 0; }
-.class-have, .class-missing { -fx-padding: 3 8 3 8; -fx-background-radius: 10; -fx-font-size: 12px; }
+/* One shape and one color per class. */
+.class-icon { -fx-background-color: #1c0d00, #f5deb3, -class; -fx-background-insets: 0, 1, 2; -fx-background-radius: 50; }
+.class-shape { -fx-fill: white; }
+.class-assassin { -class: #7d45c0; }
+.class-fighter { -class: #c23a2e; }
+.class-mage { -class: #2f74d0; }
+.class-marksman { -class: #3b8530; }
+.class-support { -class: #c94580; }
+.class-tank { -class: #647889; }
+.class-missing .class-icon { -fx-opacity: 0.75; }
+
+.class-have, .class-missing { -fx-graphic-text-gap: 6; -fx-padding: 3 10 3 4; -fx-background-radius: 13; -fx-font-size: 12px; }
 .class-have { -fx-background-color: -gold; -fx-text-fill: #241204; -fx-font-weight: bold; }
 .class-missing { -fx-background-color: #55704e, #0c1c0e; -fx-background-insets: 0, 1; -fx-text-fill: #c4d2b4; }
 

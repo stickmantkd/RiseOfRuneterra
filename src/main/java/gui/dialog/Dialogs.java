@@ -4,12 +4,15 @@ import gui.Settings;
 import gui.SoundManager;
 import gui.SoundManager.Sound;
 import gui.card.CardView;
+import gui.card.ClassIcon;
 import nongui.baseentity.BaseCard;
 import nongui.baseentity.LeaderCard;
 import nongui.baseentity.Objective;
 import nongui.baseentity.Player;
 import nongui.baseentity.cards.HeroCard.HeroCard;
+import nongui.baseentity.cards.Itemcard.ClassChangingItemCard;
 import nongui.baseentity.cards.ModifierCard.ModifierCard;
+import nongui.baseentity.properties.UnitClass;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
@@ -168,10 +171,13 @@ public final class Dialogs {
     public static boolean card(BaseCard card, String action, String blocked) {
         VBox facts = new VBox(10);
         if (card instanceof HeroCard hero) {
-            facts.getChildren().add(fact("Class", hero.getUnitClass().toString()));
+            facts.getChildren().add(classFact("Class", hero.getUnitClass()));
             if (hero.getItem() != null) {
                 facts.getChildren().add(fact("Item: " + hero.getItem().getName(), hero.getItem().getAbilityDescription()));
             }
+        }
+        if (card instanceof ClassChangingItemCard item) {
+            facts.getChildren().add(classFact("Changes the Hero's class to", item.getNewClass()));
         }
         if (card instanceof ModifierCard modifier) {
             facts.getChildren().add(fact("Effect", "+" + modifier.getPositiveModifier() + " or −"
@@ -187,12 +193,15 @@ public final class Dialogs {
                 fact("You need", objective.getRequirementDescription()),
                 fact("Win", objective.getPrizeDescription()),
                 fact("Lose", objective.getPunishmentDescription()));
+        if (objective.getRequiredClass() != null) {
+            facts.getChildren().add(1, classFact("Class needed", objective.getRequiredClass()));
+        }
         return details(CardView.of(objective, 220), objective.getName(), objective.getFlavorText(), facts, action, blocked);
     }
 
     public static void leader(Player player) {
         LeaderCard leader = player.getOwnedLeader();
-        VBox facts = new VBox(10, fact("Class", leader.getUnitClass().toString()), fact("Leader ability", leader.getAbilityDescription()));
+        VBox facts = new VBox(10, classFact("Class", leader.getUnitClass()), fact("Leader ability", leader.getAbilityDescription()));
         HBox won = new HBox(8);
         for (Objective objective : player.getOwnedObjectives()) {
             won.getChildren().add(objective == null ? CardView.slot(70) : CardView.of(objective, 70));
@@ -253,6 +262,7 @@ public final class Dialogs {
         Overlay.ask(true, close -> {
             VBox rules = new VBox(12,
                     fact("Goal", "Defeat 3 objectives, or fill your party with 5 Heroes of different classes that also differ from your leader's class."),
+                    classLegend(),
                     fact("Your turn", "You have 3 action points. Drawing a card, playing a card and using a Hero's ability cost 1 each. Trying an objective costs 2."),
                     fact("Rolls", "Roll two dice. The number in a card's corner, such as 8+, is what you need. A new Hero rolls for its ability right away, for free."),
                     fact("Modifier cards", "Any player may raise or lower any roll. The game asks everyone who holds one."),
@@ -339,6 +349,18 @@ public final class Dialogs {
 
     private static Node fact(String name, String text) {
         return new VBox(2, styled(new Label(name), "fact-name"), wrapped(text, 520));
+    }
+
+    private static Node classFact(String name, UnitClass unitClass) {
+        return new VBox(4, styled(new Label(name), "fact-name"), new Label(unitClass.toString(), ClassIcon.of(unitClass, 26)));
+    }
+
+    private static Node classLegend() {
+        HBox row = new HBox(14);
+        for (UnitClass unitClass : UnitClass.values()) {
+            row.getChildren().add(new Label(unitClass.toString(), ClassIcon.of(unitClass, 22)));
+        }
+        return new VBox(5, styled(new Label("Classes"), "fact-name"), row);
     }
 
     private static Label wrapped(String text, double width) {
