@@ -10,12 +10,17 @@ import nongui.baseentity.cards.HeroCard.HeroCard;
 import nongui.gamelogic.GameChoice;
 import nongui.gamelogic.GameEngine;
 
+import java.util.List;
+
 /** The actions of the active player, and what happens after each one. */
 public final class Turn {
 
     private static boolean busy;
 
     private Turn() {}
+
+    /** Whether an action is still being carried out. */
+    public static boolean isBusy() { return busy; }
 
     // --- Actions from the menu ---
 
@@ -32,8 +37,9 @@ public final class Turn {
 
     public static void chooseAbility() {
         run(() -> {
-            int slot = GameChoice.selectHeroCard(current(), current(), "Choose whose ability to use");
-            if (slot >= 0) GameEngine.useHeroAbility(current(), slot);
+            GameChoice.Target target = GameChoice.selectHero(current(), "Use an ability", "Choose one of your Heroes",
+                    List.of(current()), HeroCard::canUseAbility, false);
+            if (target != null) GameEngine.useHeroAbility(current(), target.slot());
         });
     }
 
@@ -48,7 +54,7 @@ public final class Turn {
 
     static void openHandCard(BaseCard card) {
         boolean playable = card instanceof ActionCard;
-        String blocked = card instanceof HeroCard && !current().hasHeroSpace() ? "Your party is full." : null;
+        String blocked = card instanceof ActionCard action ? action.whyUnplayable(current()) : null;
         run(() -> {
             if (!Dialogs.card(card, playable ? "Play for 1 AP" : null, blocked)) return;
             GameEngine.playCard(current(), current().getCardsInHand().indexOf(card));

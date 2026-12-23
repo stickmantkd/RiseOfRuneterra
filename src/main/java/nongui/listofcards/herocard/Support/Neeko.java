@@ -43,19 +43,16 @@ public class Neeko extends HeroCard {
      */
     @Override
     public void useAbility(Player player) {
-        Player target = GameChoice.selectPlayer(player, GameplayUtils.opponentsWithHeroes(player), "Choose a player to SWAP Heroes with");
+        GameChoice.Target target = GameChoice.selectHero(player, "Inherent Glamour", "Choose a Hero to swap with Neeko", GameplayUtils.opponentsWithHeroes(player));
         if (target == null) return;
-
-        int heroIndex = GameChoice.selectHeroCard(player, target, "Choose a Hero to take");
-        if (heroIndex == -1) return;
 
         // Neeko leaves first so the stolen Hero always has a free slot.
         for (int i = 0; i < player.getOwnedHero().length; i++) {
             if (player.getHeroCard(i) == this) player.removeHeroCard(i);
         }
-        GameplayUtils.stealHero(player, target, heroIndex);
-        target.addHeroCard(this);
-        setOwner(target);
+        GameplayUtils.stealHero(player, target.owner(), target.slot());
+        target.owner().addHeroCard(this);
+        setOwner(target.owner());
         GameEngine.ui().refresh();
     }
 }

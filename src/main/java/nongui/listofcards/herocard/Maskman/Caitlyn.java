@@ -43,11 +43,8 @@ public class Caitlyn extends HeroCard {
      */
     @Override
     public void useAbility(Player player) {
-        Player target = GameChoice.selectPlayer(player, GameplayUtils.playersWithHeroes(), "Choose whose Hero to DESTROY");
-        if (target != null) {
-            int heroIndex = GameChoice.selectHeroCard(player, target, "Choose a Hero to DESTROY");
-            if (heroIndex != -1) GameplayUtils.destroyHero(target, heroIndex);
-        }
+        GameChoice.Target target = GameChoice.selectHero(player, "Ace in the Hole", "Choose a Hero to destroy", GameplayUtils.playersWithHeroes());
+        if (target != null) GameplayUtils.destroyHero(target.owner(), target.slot());
 
         // The draw happens even when no Hero was destroyed.
         player.drawRandomCard();

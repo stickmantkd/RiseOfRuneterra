@@ -4,7 +4,6 @@ import nongui.baseentity.Player;
 import nongui.baseentity.cards.MagicCard.MagicCard;
 import nongui.gamelogic.GameChoice;
 import nongui.gameutils.GameplayUtils;
-import java.util.List;
 
 /**
  * Represents the "Final Spark" Magic Card.
@@ -27,18 +26,19 @@ public class FinalSpark extends MagicCard {
 
     @Override
     protected boolean cast(Player player) {
-        List<Player> targets = GameplayUtils.playersWithHeroes();
-        if (player.handIsEmpty()) return fail("You need another card in hand to discard.");
-        if (targets.isEmpty()) return fail("There are no Heroes to destroy.");
-
         // Pick the target before paying, so cancelling costs nothing.
-        Player target = GameChoice.selectPlayer(player, targets, "Choose whose Hero to DESTROY");
+        GameChoice.Target target = GameChoice.selectHero(player, "Final Spark", "Choose a Hero to destroy", GameplayUtils.playersWithHeroes());
         if (target == null) return false;
-        int heroIndex = GameChoice.selectHeroCard(player, target, "Choose a Hero to DESTROY");
-        if (heroIndex == -1) return false;
 
         GameplayUtils.discardCards(player, 1, "Final Spark");
-        GameplayUtils.destroyHero(target, heroIndex);
+        GameplayUtils.destroyHero(target.owner(), target.slot());
         return true;
+    }
+
+    @Override
+    public String whyUnplayable(Player player) {
+        if (otherCards(player) < 1) return "You need another card in hand to discard.";
+        if (GameplayUtils.playersWithHeroes().isEmpty()) return "There are no Heroes to destroy.";
+        return null;
     }
 }

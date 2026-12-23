@@ -8,6 +8,7 @@ import nongui.gamelogic.GameChoice;
 import nongui.gamelogic.GameEngine;
 import nongui.gamelogic.GameEvent;
 import nongui.gameutils.GameplayUtils;
+import java.util.Arrays;
 
 /**
  * An abstract base class representing an Item Card in the game.
@@ -45,18 +46,12 @@ public abstract class ItemCard extends ActionCard {
      */
     @Override
     public boolean playCard(Player player) {
-        Player target = GameChoice.selectPlayer(player, GameplayUtils.playersWithHeroes(), "Choose whose Hero gets " + getName());
+        GameChoice.Target target = GameChoice.selectHero(player, getName(), "Choose a Hero to equip",
+                GameplayUtils.playersWithHeroes(), hero -> hero.getItem() == null, false);
         if (target == null) return false;
 
-        int heroIndex = GameChoice.selectHeroCard(player, target, "Choose a Hero to equip");
-        if (heroIndex == -1) return false;
-
-        HeroCard hero = target.getHeroCard(heroIndex);
-        if (!hero.equipItem(this)) {
-            GameEngine.ui().showMessage(getName(), hero.getName() + " already has an Item.");
-            return false;
-        }
-
+        target.hero().equipItem(this);
+        GameEngine.ui().showStatus(player.getName() + " put " + getName() + " on " + target.owner().getName() + "'s " + target.hero().getName() + ".");
         GameEngine.ui().onEvent(GameEvent.ITEM_EQUIPPED);
 
         // Assassin leader bonus: only after the Item is really equipped.
@@ -64,6 +59,13 @@ public abstract class ItemCard extends ActionCard {
             player.drawRandomCard();
         }
         return true;
+    }
+
+    @Override
+    public String whyUnplayable(Player player) {
+        boolean anyFree = GameplayUtils.playersWithHeroes().stream()
+                .flatMap(owner -> Arrays.stream(owner.getOwnedHero())).anyMatch(hero -> hero != null && hero.getItem() == null);
+        return anyFree ? null : "There is no Hero without an Item.";
     }
 
     /** Called when this Item is equipped to a Hero. */

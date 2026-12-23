@@ -1,5 +1,6 @@
 package gui;
 
+import gui.board.Targeting;
 import gui.dialog.Overlay;
 import nongui.baseentity.Player;
 import nongui.baseentity.cards.HeroCard.HeroCard;
@@ -63,7 +64,7 @@ class GuiSmokeTest {
         for (int i = 0; i < 500 && !idle[0] && errors.isEmpty(); i++) {
             CountDownLatch done = new CountDownLatch(1);
             Platform.runLater(() -> {
-                if (!Overlay.isOpen()) {
+                if (!Overlay.isOpen() && !Targeting.isActive()) {
                     idle[0] = true;
                     cards[0] = countCards();
                 }
@@ -106,7 +107,7 @@ class GuiSmokeTest {
         closing.removeIf(n -> !(n instanceof Button b && List.of("Close", "Cancel", "Back", "Nobody, continue").contains(b.getText())));
         // Cards are choices only in panels without a Close button. Elsewhere they just show details.
         boolean viewer = closing.stream().anyMatch(n -> "Close".equals(((Button) n).getText()));
-        moves.removeIf(n -> n instanceof Button b ? BROWSING.contains(b.getText()) : viewer || !Overlay.isOpen());
+        moves.removeIf(n -> n instanceof Button b ? BROWSING.contains(b.getText()) : viewer || !(Overlay.isOpen() || Targeting.isActive()));
         if (finishing && !closing.isEmpty()) targets = closing;
         else if (!moves.isEmpty() && random.nextInt(5) > 0) targets = moves;
         else if (viewer && random.nextBoolean()) targets = closing;

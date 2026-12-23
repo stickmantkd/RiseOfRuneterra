@@ -3,6 +3,7 @@ package gui.board;
 import gui.card.CardView;
 import gui.card.ClassIcon;
 import gui.dialog.Dialogs;
+import nongui.baseentity.ActionCard;
 import nongui.baseentity.BaseCard;
 import nongui.baseentity.Objective;
 import nongui.baseentity.Player;
@@ -92,6 +93,7 @@ public final class BoardView extends HBox {
     public void rebuild() {
         Player current = GameEngine.getCurrentPlayer();
         sidebar.update();
+        sidebar.setDisable(Targeting.isActive());
 
         boolean compact = GameEngine.players.length > 4;
         HBox opponents = new HBox(compact ? 5 : 14);
@@ -114,16 +116,30 @@ public final class BoardView extends HBox {
         HBox header = new HBox(10, name, space, new Label(count(player.getCardsInHand().size(), "card")));
         header.setAlignment(Pos.BASELINE_LEFT);
 
-        HBox row = new HBox(5, CardView.of(player.getOwnedLeader(), MINI).onSelect(() -> Dialogs.leader(player)));
+        HBox row = new HBox(5, tableCard(CardView.of(player.getOwnedLeader(), MINI), () -> Dialogs.leader(player)));
         for (HeroCard hero : player.getOwnedHero()) {
             row.getChildren().add(hero == null ? CardView.slot(MINI)
-                    : CardView.of(hero, MINI).onSelect(() -> Dialogs.card(hero, null, null)));
+                    : tableHero(hero, MINI, () -> Dialogs.card(hero, null, null)));
         }
         HBox won = new HBox(10, trophies(player, TROPHY, 3), new Label(player.getOwnedObjectiveCount() + " of 3 objectives"));
         won.setAlignment(Pos.CENTER_LEFT);
         VBox box = new VBox(6, header, row, won);
         box.getStyleClass().add("opponent");
         return box;
+    }
+
+    /** A Hero on the table. While a target is being chosen, only valid Heroes can be clicked. */
+    private static CardView tableHero(HeroCard hero, double width, Runnable open) {
+        CardView view = CardView.of(hero, width);
+        if (!Targeting.isActive()) return view.onSelect(open);
+        if (!Targeting.isValid(hero)) return view.dimmed();
+        view.getStyleClass().add("target");
+        return view.onSelect(() -> Targeting.pick(hero));
+    }
+
+    /** Any other card on the table. It cannot be used while a target is being chosen. */
+    private static CardView tableCard(CardView view, Runnable open) {
+        return Targeting.isActive() ? view.dimmed() : view.onSelect(open);
     }
 
     /** A narrower panel for games with five or six players: Heroes in two rows. */
@@ -133,13 +149,13 @@ public final class BoardView extends HBox {
         HBox header = new HBox(6, styled(player.getName(), "player-name"), space, new Label(count(player.getCardsInHand().size(), "card")));
         header.setAlignment(Pos.BASELINE_LEFT);
 
-        VBox leader = new VBox(4, CardView.of(player.getOwnedLeader(), MINI).onSelect(() -> Dialogs.leader(player)),
+        VBox leader = new VBox(4, tableCard(CardView.of(player.getOwnedLeader(), MINI), () -> Dialogs.leader(player)),
                 trophies(player, 16, 2), new Label(player.getOwnedObjectiveCount() + " of 3"));
         VBox heroes = new VBox(5, new HBox(5), new HBox(5));
         for (int i = 0; i < player.getOwnedHero().length; i++) {
             HeroCard hero = player.getHeroCard(i);
             ((HBox) heroes.getChildren().get(i / 3)).getChildren().add(hero == null ? CardView.slot(COMPACT)
-                    : CardView.of(hero, COMPACT).onSelect(() -> Dialogs.card(hero, null, null)));
+                    : tableHero(hero, COMPACT, () -> Dialogs.card(hero, null, null)));
         }
         VBox box = new VBox(6, header, new HBox(5, leader, heroes));
         box.getStyleClass().add("opponent");
@@ -161,8 +177,8 @@ public final class BoardView extends HBox {
                 continue;
             }
             int slot = i;
-            CardView view = CardView.of(objective, OBJECTIVE).onSelect(() -> Turn.openObjective(slot));
-            if (objective.canTry(current) && current.getActionPoint() >= 2) view.getStyleClass().add("ready");
+            CardView view = tableCard(CardView.of(objective, OBJECTIVE), () -> Turn.openObjective(slot));
+            if (!Targeting.isActive() && objective.canTry(current) && current.getActionPoint() >= 2) view.getStyleClass().add("ready");
             row.getChildren().add(view);
         }
         return row;
@@ -173,7 +189,7 @@ public final class BoardView extends HBox {
     // ==========================================
 
     private Region party(Player player) {
-        VBox leader = new VBox(4, CardView.of(player.getOwnedLeader(), PARTY).onSelect(() -> Dialogs.leader(player)), trophies(player, TROPHY, 3));
+        VBox leader = new VBox(4, tableCard(CardView.of(player.getOwnedLeader(), PARTY), () -> Dialogs.leader(player)), trophies(player, TROPHY, 3));
         HBox cards = new HBox(10, leader);
         cards.setAlignment(Pos.TOP_LEFT);
         for (int i = 0; i < player.getOwnedHero().length; i++) {
@@ -183,8 +199,8 @@ public final class BoardView extends HBox {
                 continue;
             }
             int slot = i;
-            CardView view = CardView.of(hero, PARTY).onSelect(() -> Turn.openOwnHero(slot));
-            if (!hero.canUseAbility()) view.withState(hero.getItem() != null && hero.getItem().getName().equals("Abyssal Mask") ? "Sealed" : "Used");
+            CardView view = tableHero(hero, PARTY, () -> Turn.openOwnHero(slot));
+            if (!hero.canUseAbility() && !Targeting.isActive()) view.withState(hero.getItem() != null && hero.getItem().getName().equals("Abyssal Mask") ? "Sealed" : "Used");
             cards.getChildren().add(view);
         }
 
@@ -199,7 +215,7 @@ public final class BoardView extends HBox {
         HBox row = new HBox(gap);
         for (Objective objective : player.getOwnedObjectives()) {
             row.getChildren().add(objective == null ? CardView.slot(width)
-                    : CardView.trophy(objective, width).onSelect(() -> Dialogs.objective(objective, null, null)));
+                    : tableCard(CardView.trophy(objective, width), () -> Dialogs.objective(objective, null, null)));
         }
         return row;
     }
@@ -238,7 +254,8 @@ public final class BoardView extends HBox {
 
         for (int i = 0; i < cards.size(); i++) {
             BaseCard card = cards.get(i);
-            CardView view = handHidden ? CardView.faceDown(HAND) : CardView.of(card, HAND).onSelect(() -> Turn.openHandCard(card));
+            CardView view = handHidden ? CardView.faceDown(HAND) : tableCard(CardView.of(card, HAND), () -> Turn.openHandCard(card));
+            if (!handHidden && !Targeting.isActive() && card instanceof ActionCard action && action.whyUnplayable(player) != null) view.dimmed();
             view.getStyleClass().add("hand-card");
             view.setLayoutX(i * step);
             view.setLayoutY(12);

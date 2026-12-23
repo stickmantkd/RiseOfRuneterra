@@ -83,7 +83,8 @@ public final class GameplayUtils {
      */
     public static void sacrificeHero(Player player, int count, String reason) {
         for (int i = 0; i < count && !player.boardIsEmpty(); i++) {
-            int slot = GameChoice.selectHeroCard(player, player, reason + ": choose a Hero to sacrifice", true);
+            GameChoice.Target target = GameChoice.selectHero(player, reason, "Choose one of your Heroes to sacrifice", List.of(player), hero -> true, true);
+            int slot = target == null ? -1 : target.slot();
             for (int j = 0; slot == -1; j++) {
                 if (player.getHeroCard(j) != null) slot = j;
             }

@@ -2,6 +2,7 @@ package gui;
 
 import gui.board.BoardView;
 import gui.board.GameLog;
+import gui.board.Targeting;
 import gui.board.Turn;
 import gui.card.ImageCache;
 import gui.dialog.Dialogs;
@@ -93,6 +94,7 @@ public class GameUI extends Application {
         if (e.getTarget() instanceof javafx.scene.control.TextField) return;
         boolean board = !Overlay.isOpen() && !screen.getChildren().isEmpty() && screen.getChildren().get(0) instanceof BoardView;
         switch (e.getCode()) {
+            case ESCAPE -> { if (Overlay.isOpen() || !Targeting.isActive()) return; Targeting.cancel(); }
             case F11 -> stage.setFullScreen(!stage.isFullScreen());
             case D -> { if (board) later(Turn::draw); }
             case H -> { if (!Overlay.isOpen()) later(Dialogs::help); }

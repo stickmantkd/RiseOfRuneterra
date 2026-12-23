@@ -4,7 +4,6 @@ import nongui.baseentity.Player;
 import nongui.baseentity.cards.MagicCard.MagicCard;
 import nongui.gamelogic.GameChoice;
 import nongui.gameutils.GameplayUtils;
-import java.util.List;
 
 /**
  * Represents the "Charm" Magic Card.
@@ -27,19 +26,20 @@ public class Charm extends MagicCard {
 
     @Override
     protected boolean cast(Player player) {
-        List<Player> targets = GameplayUtils.opponentsWithHeroes(player);
-        if (player.getCardsInHand().size() < 2) return fail("You need 2 other cards in hand to discard.");
-        if (!player.hasHeroSpace()) return fail("Your party is full, so there is no room for a stolen Hero.");
-        if (targets.isEmpty()) return fail("No other player has a Hero to steal.");
-
         // Pick the target before paying, so cancelling costs nothing.
-        Player target = GameChoice.selectPlayer(player, targets, "Choose a player to STEAL a Hero from");
+        GameChoice.Target target = GameChoice.selectHero(player, "Charm", "Choose a Hero to steal", GameplayUtils.opponentsWithHeroes(player));
         if (target == null) return false;
-        int heroIndex = GameChoice.selectHeroCard(player, target, "Choose a Hero to STEAL");
-        if (heroIndex == -1) return false;
 
         GameplayUtils.discardCards(player, 2, "Charm");
-        GameplayUtils.stealHero(player, target, heroIndex);
+        GameplayUtils.stealHero(player, target.owner(), target.slot());
         return true;
+    }
+
+    @Override
+    public String whyUnplayable(Player player) {
+        if (otherCards(player) < 2) return "You need 2 other cards in hand to discard.";
+        if (!player.hasHeroSpace()) return "Your party is full, so there is no room for a stolen Hero.";
+        if (GameplayUtils.opponentsWithHeroes(player).isEmpty()) return "No other player has a Hero to steal.";
+        return null;
     }
 }

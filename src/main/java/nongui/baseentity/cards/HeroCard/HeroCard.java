@@ -86,6 +86,11 @@ public abstract class HeroCard extends ActionCard implements HaveClass {
         return true;
     }
 
+    @Override
+    public String whyUnplayable(Player player) {
+        return player.hasHeroSpace() ? null : "Your party is full.";
+    }
+
     // ==========================================
     // Item Handling
     // ==========================================

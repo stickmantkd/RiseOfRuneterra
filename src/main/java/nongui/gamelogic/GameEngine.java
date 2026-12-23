@@ -201,8 +201,9 @@ public class GameEngine {
             ui().showMessage("Can't play that", selectedCard.getName() + " can only be used during a roll or a challenge.");
             return;
         }
-        if (selectedCard instanceof HeroCard && !player.hasHeroSpace()) {
-            ui().showMessage("Party full", "You already have " + player.getOwnedHero().length + " Heroes.");
+        String reason = actionCard.whyUnplayable(player);
+        if (reason != null) {
+            ui().showMessage(selectedCard.getName(), reason);
             return;
         }
 

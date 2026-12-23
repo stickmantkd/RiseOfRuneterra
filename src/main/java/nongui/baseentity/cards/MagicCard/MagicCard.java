@@ -40,6 +40,11 @@ public abstract class MagicCard extends ActionCard {
      */
     @Override
     public final boolean playCard(Player player) {
+        String reason = whyUnplayable(player);
+        if (reason != null) {
+            GameEngine.ui().showMessage(getName(), reason);
+            return false;
+        }
         if (!cast(player)) return false;
 
         GameEngine.deck.discardCard(this);
@@ -57,9 +62,8 @@ public abstract class MagicCard extends ActionCard {
      */
     protected abstract boolean cast(Player player);
 
-    /** Tells the player why the spell cannot be cast. Always returns false. */
-    protected final boolean fail(String reason) {
-        GameEngine.ui().showMessage(getName(), reason);
-        return false;
+    /** Counts the player's cards without this one, whether or not it has left the hand yet. */
+    protected final int otherCards(Player player) {
+        return player.getCardsInHand().size() - (player.getCardsInHand().contains(this) ? 1 : 0);
     }
 }

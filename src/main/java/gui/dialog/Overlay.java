@@ -9,6 +9,7 @@ import javafx.scene.Node;
 import javafx.scene.control.Label;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.util.Duration;
@@ -23,6 +24,7 @@ public final class Overlay {
 
     private static StackPane layer;
     private static Node background;
+    private static HBox bar;
     private static Label toast;
     private static SequentialTransition toastTimer;
 
@@ -91,6 +93,29 @@ public final class Overlay {
             }
         }
         return answer;
+    }
+
+    /**
+     * Shows a bar at the bottom of the window while a player chooses on the board.
+     *
+     * @param onCancel Runs when Cancel is pressed, or null to leave out the button.
+     */
+    public static void showBar(String player, String message, Runnable onCancel) {
+        hideBar();
+        Label name = new Label(player);
+        name.getStyleClass().add("fact-name");
+        bar = new HBox(16, name, new Label(message));
+        bar.setAlignment(Pos.CENTER);
+        bar.getStyleClass().add("choice-bar");
+        if (onCancel != null) bar.getChildren().add(Dialogs.button("Cancel", "quiet", onCancel));
+        bar.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
+        StackPane.setAlignment(bar, Pos.BOTTOM_CENTER);
+        layer.getChildren().add(bar);
+    }
+
+    public static void hideBar() {
+        if (bar != null) layer.getChildren().remove(bar);
+        bar = null;
     }
 
     /** Shows a short message that disappears by itself. */

@@ -36,4 +36,13 @@ public abstract class ActionCard extends BaseCard {
      * {@code false} if the action was canceled, failed, or blocked (e.g., insufficient AP, canceled via Challenge).
      */
     public abstract boolean playCard(Player player);
+
+    /**
+     * Explains why this card cannot be played right now.
+     *
+     * @return A reason for the player, or null if the card can be played.
+     */
+    public String whyUnplayable(Player player) {
+        return null;
+    }
 }

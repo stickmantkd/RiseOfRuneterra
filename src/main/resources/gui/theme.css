@@ -101,6 +101,9 @@
 .card.leader { -fx-background-color: #d8b040, #1c0d00; }
 .card.clickable { -fx-cursor: hand; }
 .card.clickable:hover, .card.clickable:focused { -fx-background-color: -gold; -fx-background-insets: 0; -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.8), 14, 0.2, 0, 6); }
+.card.target { -fx-background-color: -gold, #1c0d00; -fx-background-insets: 0, 3; -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.8), 12, 0.2, 0, 4); }
+.card.dimmed { -fx-opacity: 0.42; }
+.card.dimmed.clickable:hover { -fx-opacity: 0.85; }
 .card.ready { -fx-background-color: #6ee08a, #1c0d00; }
 .hand-card.clickable:hover, .hand-card.clickable:focused { -fx-translate-y: -10; -fx-view-order: -1; }
 .card.spent > .image-view { -fx-opacity: 0.35; }
@@ -127,6 +130,7 @@
 .die { -fx-background-color: #b89a5a, #f8f0d8; -fx-background-insets: 0, 2; -fx-background-radius: 14, 12; -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.7), 12, 0.1, 0, 5); }
 .pip { -fx-fill: #241204; }
 
+.choice-bar { -fx-background-color: -gold, -deep; -fx-background-insets: 0, 2; -fx-background-radius: 8, 6; -fx-padding: 12 22 12 22; -fx-translate-y: -14; -fx-font-size: 17px; -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.8), 20, 0.1, 0, 6); }
 .toast { -fx-alignment: center; -fx-text-alignment: center; -fx-background-color: -bronze, -deep; -fx-background-insets: 0, 1; -fx-background-radius: 6, 5; -fx-padding: 12 22 12 22; -fx-font-size: 16px; -fx-translate-y: 22; -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.7), 18, 0.1, 0, 6); }
 .toast.good { -fx-background-color: #58c878, #10301a; }
 .toast.bad { -fx-background-color: #e07060, #3a100c; }

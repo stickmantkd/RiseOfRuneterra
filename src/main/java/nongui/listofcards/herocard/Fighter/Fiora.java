@@ -42,12 +42,7 @@ public class Fiora extends HeroCard {
      */
     @Override
     public void useAbility(Player player) {
-        Player target = GameChoice.selectPlayer(player, GameplayUtils.playersWithHeroes(), "Choose whose Hero to DESTROY");
-        if (target == null) return;
-
-        int heroIndex = GameChoice.selectHeroCard(player, target, "Choose a Hero to DESTROY");
-        if (heroIndex == -1) return;
-
-        GameplayUtils.destroyHero(target, heroIndex);
+        GameChoice.Target target = GameChoice.selectHero(player, "Riposte", "Choose a Hero to destroy", GameplayUtils.playersWithHeroes());
+        if (target != null) GameplayUtils.destroyHero(target.owner(), target.slot());
     }
 }

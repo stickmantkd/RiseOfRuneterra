@@ -2,6 +2,7 @@ package nongui.gamelogic;
 
 import nongui.baseentity.BaseCard;
 import nongui.baseentity.Player;
+import nongui.baseentity.cards.HeroCard.HeroCard;
 import nongui.baseentity.cards.ModifierCard.ModifierCard;
 
 import java.util.List;
@@ -32,6 +33,16 @@ public interface GameInteraction {
      */
     default int chooseCard(Player chooser, String title, String message, List<? extends BaseCard> cards, boolean required) {
         return choose(chooser, title, message, cards.stream().map(BaseCard::getName).toList());
+    }
+
+    /**
+     * Asks a player to pick a Hero that is on the table. Falls back to choosing a card.
+     *
+     * @param required true if the player may not decline.
+     * @return The index of the chosen Hero, or -1 if the player cancelled.
+     */
+    default int chooseHero(Player chooser, String title, String message, List<HeroCard> heroes, boolean required) {
+        return chooseCard(chooser, title, message, heroes, required);
     }
 
     /** Asks a yes or no question. */

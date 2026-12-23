@@ -1,12 +1,12 @@
 package nongui.listofcards.magiccard;
 
 import nongui.baseentity.Player;
-import nongui.baseentity.cards.HeroCard.HeroCard;
 import nongui.baseentity.cards.Itemcard.ItemCard;
 import nongui.baseentity.cards.MagicCard.MagicCard;
+import nongui.gamelogic.GameChoice;
 import nongui.gamelogic.GameEngine;
-import java.util.ArrayList;
-import java.util.List;
+import nongui.gameutils.GameplayUtils;
+import java.util.Arrays;
 
 /**
  * Represents the "Howling Gale" Magic Card.
@@ -29,28 +29,23 @@ public class HowlingGale extends MagicCard {
 
     @Override
     protected boolean cast(Player player) {
-        List<HeroCard> equipped = new ArrayList<>();
-        List<Player> owners = new ArrayList<>();
-        List<String> options = new ArrayList<>();
-        for (Player owner : GameEngine.players) {
-            for (HeroCard hero : owner.getOwnedHero()) {
-                if (hero != null && hero.getItem() != null) {
-                    equipped.add(hero);
-                    owners.add(owner);
-                    options.add(owner.getName() + ": " + hero.getName() + " (" + hero.getItem().getName() + ")");
-                }
-            }
-        }
-        if (equipped.isEmpty()) return fail("There are no equipped Items to return.");
+        GameChoice.Target target = GameChoice.selectHero(player, "Howling Gale", "Choose a Hero whose Item returns to its owner's hand",
+                GameplayUtils.playersWithHeroes(), hero -> hero.getItem() != null, false);
+        if (target == null) return false;
 
-        int choice = GameEngine.ui().choose(player, "Howling Gale", "Choose an Item to return to its Hero's owner", options);
-        if (choice == -1) return false;
-
-        ItemCard item = equipped.get(choice).getItem();
-        equipped.get(choice).unEquipItem();
-        owners.get(choice).addCardToHand(item);
+        ItemCard item = target.hero().getItem();
+        target.hero().unEquipItem();
+        target.owner().addCardToHand(item);
+        GameEngine.ui().showStatus(item.getName() + " returned to " + target.owner().getName() + "'s hand.");
         player.drawRandomCard();
         GameEngine.ui().refresh();
         return true;
+    }
+
+    @Override
+    public String whyUnplayable(Player player) {
+        boolean anyItem = GameplayUtils.playersWithHeroes().stream()
+                .flatMap(owner -> Arrays.stream(owner.getOwnedHero())).anyMatch(hero -> hero != null && hero.getItem() != null);
+        return anyItem ? null : "No Hero has an Item to return.";
     }
 }

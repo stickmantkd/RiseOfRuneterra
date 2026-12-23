@@ -38,7 +38,7 @@ class CardEffectTest extends GameTestBase {
         HeroCard first = place(p2, new Braum());
         HeroCard second = place(p2, new Zoe());
         p1.addCardToHand(new ChallengeCard());
-        choices.addAll(List.of(1, 0, 0, 1)); // discard one, that card, player 2, second Hero
+        choices.addAll(List.of(1, 0, 1)); // discard one, that card, second Hero
 
         new Olaf().useAbility(p1);
 
@@ -117,6 +117,24 @@ class CardEffectTest extends GameTestBase {
         GameEngine.deck.addToDeck(only);
         new Zoe().useAbility(p1);
         assertEquals(List.of(only), p1.getCardsInHand());
+    }
+
+    @Test
+    void cardsExplainWhyTheyCannotBePlayed() {
+        Charm charm = new Charm();
+        p1.addCardToHand(charm);
+        assertNotNull(charm.whyUnplayable(p1)); // no cards to discard
+        p1.addCardToHand(new Deny());
+        p1.addCardToHand(new Deny());
+        assertNotNull(charm.whyUnplayable(p1)); // nobody has a Hero
+        HeroCard hero = place(p2, new Braum());
+        assertNull(charm.whyUnplayable(p1));
+
+        assertNotNull(new HowlingGale().whyUnplayable(p1));
+        assertNull(new BlueBuff().whyUnplayable(p1));
+        hero.equipItem(new BlueBuff());
+        assertNull(new HowlingGale().whyUnplayable(p1));
+        assertNotNull(new BFSword().whyUnplayable(p1)); // the only Hero already has an Item
     }
 
     @Test

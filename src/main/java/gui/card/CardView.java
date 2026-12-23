@@ -125,6 +125,12 @@ public final class CardView extends StackPane {
         return this;
     }
 
+    /** Fades the card, because it cannot be used right now. It can still be opened if it is clickable. */
+    public CardView dimmed() {
+        getStyleClass().add("dimmed");
+        return this;
+    }
+
     /** Dims the card and prints a short state on it, such as "Used". */
     public CardView withState(String text) {
         getStyleClass().add("spent");

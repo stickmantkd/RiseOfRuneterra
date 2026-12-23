@@ -51,25 +51,22 @@ public class Olaf extends HeroCard {
 
         List<String> amounts = new ArrayList<>();
         for (int i = 0; i <= maxDiscard; i++) amounts.add(String.valueOf(i));
-        int amount = GameEngine.ui().choose(player, "Ragnarok", "How many cards will you DISCARD?", amounts);
+        int amount = GameEngine.ui().choose(player, "Ragnarok", "How many cards will you discard?", amounts);
 
         int discarded = 0;
         while (discarded < amount) {
             int cardIndex = GameChoice.selectCard(player, "Ragnarok",
-                    "Choose a card to DISCARD (" + (discarded + 1) + "/" + amount + ")", player.getCardsInHand());
+                    "Choose a card to discard (" + (discarded + 1) + " of " + amount + ")", player.getCardsInHand());
             if (cardIndex == -1) break;
             GameEngine.deck.discardCard(player.getCardInHand(cardIndex));
             discarded++;
         }
 
-        // Each discarded card destroys one enemy Hero.
-        for (int i = 0; i < discarded; i++) {
-            Player target = GameChoice.selectPlayer(player, GameplayUtils.playersWithHeroes(),
-                    "Choose whose Hero to DESTROY (" + (i + 1) + "/" + discarded + ")");
-            if (target == null) continue;
-
-            int heroIndex = GameChoice.selectHeroCard(player, target, "Choose a Hero to DESTROY");
-            if (heroIndex != -1) GameplayUtils.destroyHero(target, heroIndex);
+        // Each discarded card destroys one Hero.
+        for (int i = 0; i < discarded && !GameplayUtils.playersWithHeroes().isEmpty(); i++) {
+            GameChoice.Target target = GameChoice.selectHero(player, "Ragnarok",
+                    "Choose a Hero to destroy (" + (i + 1) + " of " + discarded + ")", GameplayUtils.playersWithHeroes());
+            if (target != null) GameplayUtils.destroyHero(target.owner(), target.slot());
         }
     }
 }

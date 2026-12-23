@@ -3,12 +3,14 @@ package gui;
 import gui.SoundManager.Sound;
 import gui.board.BoardView;
 import gui.board.GameLog;
+import gui.board.Targeting;
 import gui.dialog.Dialogs;
 import gui.dialog.DiceOverlay;
 import gui.dialog.ModifierDialog;
 import gui.dialog.Overlay;
 import nongui.baseentity.BaseCard;
 import nongui.baseentity.Player;
+import nongui.baseentity.cards.HeroCard.HeroCard;
 import nongui.gamelogic.GameEngine;
 import nongui.gamelogic.GameEvent;
 import nongui.gamelogic.GameInteraction;
@@ -36,6 +38,11 @@ public class JavaFxInteraction implements GameInteraction {
     public int chooseCard(Player chooser, String title, String message, List<? extends BaseCard> cards, boolean required) {
         boolean secret = chooser != GameEngine.getCurrentPlayer() && chooser.getCardsInHand().containsAll(cards);
         return Dialogs.chooseCard(chooser, title, message, cards, secret, required);
+    }
+
+    @Override
+    public int chooseHero(Player chooser, String title, String message, List<HeroCard> heroes, boolean required) {
+        return Targeting.ask(chooser, title, message, heroes, required);
     }
 
     @Override

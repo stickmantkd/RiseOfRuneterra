@@ -49,13 +49,7 @@ public class Shaco extends HeroCard {
             GameEngine.ui().showMessage("Hallucinate", "Your party is full, so no Hero can be stolen.");
             return;
         }
-
-        Player target = GameChoice.selectPlayer(player, GameplayUtils.opponentsWithHeroes(player), "Choose a player to STEAL a Hero from");
-        if (target == null) return;
-
-        int heroIndex = GameChoice.selectHeroCard(player, target, "Choose a Hero to STEAL");
-        if (heroIndex == -1) return;
-
-        GameplayUtils.stealHero(player, target, heroIndex);
+        GameChoice.Target target = GameChoice.selectHero(player, "Hallucinate", "Choose a Hero to steal", GameplayUtils.opponentsWithHeroes(player));
+        if (target != null) GameplayUtils.stealHero(player, target.owner(), target.slot());
     }
 }

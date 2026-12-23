@@ -8,6 +8,7 @@ import nongui.baseentity.cards.HeroCard.HeroCard;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 
 /**
  * Turns common game choices (cards, players, heroes, objectives) into option
@@ -40,10 +41,10 @@ public final class GameChoice {
     public static int selectCardsInHand(Player player) {
         List<BaseCard> playable = new ArrayList<>();
         for (BaseCard card : player.getCardsInHand()) {
-            if (card instanceof ActionCard) playable.add(card);
+            if (card instanceof ActionCard action && action.whyUnplayable(player) == null) playable.add(card);
         }
         if (playable.isEmpty()) {
-            GameEngine.ui().showMessage("Nothing to play", "Your cards can only be used during rolls and challenges.");
+            GameEngine.ui().showMessage("Nothing to play", "None of your cards can be played right now.");
             return -1;
         }
         int choice = selectCard(player, "Play a card", "Choose a card from your hand", playable);
@@ -86,26 +87,42 @@ public final class GameChoice {
         return choice == -1 ? null : candidates.get(choice);
     }
 
-    /**
-     * Asks a player to pick a Hero from someone's party.
-     *
-     * @return The Hero's slot on the owner's board, or -1 if cancelled or empty.
-     */
-    public static int selectHeroCard(Player chooser, Player owner, String message) {
-        return selectHeroCard(chooser, owner, message, false);
+    /** A Hero on the table: whose party it is in, and which slot. */
+    public record Target(Player owner, int slot) {
+        public HeroCard hero() { return owner.getHeroCard(slot); }
     }
 
-    /** Same as above. When {@code required} is true, the player is told they may not decline. */
-    public static int selectHeroCard(Player chooser, Player owner, String message, boolean required) {
+    /**
+     * Asks a player to pick one Hero from any of the given parties.
+     *
+     * @param title    The card or ability that needs a target.
+     * @param allowed  Which Heroes may be picked.
+     * @param required true if the player may not decline.
+     * @return The chosen Hero, or null if cancelled or there is nothing to choose.
+     */
+    public static Target selectHero(Player chooser, String title, String message, List<Player> owners,
+                                    Predicate<HeroCard> allowed, boolean required) {
         List<HeroCard> heroes = new ArrayList<>();
-        List<Integer> slots = new ArrayList<>();
-        for (int i = 0; i < owner.getOwnedHero().length; i++) {
-            if (owner.getHeroCard(i) != null) {
-                heroes.add(owner.getHeroCard(i));
-                slots.add(i);
+        List<Target> targets = new ArrayList<>();
+        for (Player owner : owners) {
+            for (int i = 0; i < owner.getOwnedHero().length; i++) {
+                HeroCard hero = owner.getHeroCard(i);
+                if (hero != null && allowed.test(hero)) {
+                    heroes.add(hero);
+                    targets.add(new Target(owner, i));
+                }
             }
         }
-        int choice = selectCard(chooser, owner.getName() + "'s party", message, heroes, required);
-        return choice == -1 ? -1 : slots.get(choice);
+        if (heroes.isEmpty()) {
+            GameEngine.ui().showMessage(title, "There is no Hero to choose.");
+            return null;
+        }
+        int choice = GameEngine.ui().chooseHero(chooser, title, message, heroes, required);
+        return choice == -1 ? null : targets.get(choice);
+    }
+
+    /** Asks a player to pick any Hero from the given parties, or cancel. */
+    public static Target selectHero(Player chooser, String title, String message, List<Player> owners) {
+        return selectHero(chooser, title, message, owners, hero -> true, false);
     }
 }
