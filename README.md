@@ -2,6 +2,17 @@
 
 A card game for two to six players on one computer, built with Java and JavaFX. The rules follow the board game *Here to Slay*, with a League of Legends theme.
 
+## Contents
+
+- [How to play](#how-to-play)
+- [Run it](#run-it)
+- [Patch notes](#patch-notes): [latest version](#2121) · [rebuilt game (2.0.0)](#200) · [course submission (1.0.0)](#100) · [course development (0.x.x)](#090)
+- [How the code is organized](#how-the-code-is-organized)
+- [Tests](#tests)
+- [Sound](#sound)
+- [Team](#team)
+- [Credits](#credits)
+
 ![Game board](screenshots/board.png)
 
 ## How to play
