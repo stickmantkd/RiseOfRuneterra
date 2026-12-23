@@ -6,7 +6,7 @@ A card game for two to six players on one computer, built with Java and JavaFX. 
 
 - [How to play](#how-to-play)
 - [Run it](#run-it)
-- [Patch notes](#patch-notes): [latest version](#2121) · [rebuilt game (2.0.0)](#200) · [course submission (1.0.0)](#100) · [course development (0.x.x)](#090)
+- [Patch notes](#patch-notes)
 - [How the code is organized](#how-the-code-is-organized)
 - [Tests](#tests)
 - [Sound](#sound)
