@@ -47,10 +47,12 @@ class FullGameTest {
     }
 
     private static void act(Player player, Random random) {
-        switch (random.nextInt(4)) {
-            case 0 -> GameEngine.drawCard(player);
-            case 1 -> { if (!player.handIsEmpty()) GameEngine.playCard(player, random.nextInt(player.getCardsInHand().size())); }
-            case 2 -> GameEngine.useHeroAbility(player, random.nextInt(5));
+        switch (random.nextInt(12)) {
+            case 10 -> GameEngine.drawNewHand(player);
+            case 11 -> GameEngine.endTurn(player);
+            case 0, 1, 2 -> GameEngine.drawCard(player);
+            case 3, 4, 5 -> { if (!player.handIsEmpty()) GameEngine.playCard(player, random.nextInt(player.getCardsInHand().size())); }
+            case 6, 7 -> GameEngine.useHeroAbility(player, random.nextInt(5));
             default -> GameEngine.tryObjective(player, random.nextInt(3));
         }
     }

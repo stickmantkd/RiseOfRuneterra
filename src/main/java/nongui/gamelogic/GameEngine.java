@@ -220,6 +220,23 @@ public class GameEngine {
         ui().refresh();
     }
 
+    /** What a new hand costs, and how many cards it has. */
+    public static final int NEW_HAND_COST = 3, NEW_HAND_SIZE = 5;
+
+    /**
+     * Discards the player's whole hand, even if it is empty, and draws a new one.
+     */
+    public static void drawNewHand(Player player) {
+        if (!isGameActive || player.getActionPoint() < NEW_HAND_COST) return;
+
+        while (!player.handIsEmpty()) deck.discardCard(player.getCardInHand(0));
+        ui().onEvent(GameEvent.CARD_DISCARDED);
+        ui().showStatus(player.getName() + " discarded their hand and drew " + NEW_HAND_SIZE + " new cards.");
+        player.decreaseActionPoint(NEW_HAND_COST);
+        for (int i = 0; i < NEW_HAND_SIZE; i++) player.drawRandomCard();
+        ui().refresh();
+    }
+
     /**
      * Gives up the player's remaining action points, which ends their turn.
      */

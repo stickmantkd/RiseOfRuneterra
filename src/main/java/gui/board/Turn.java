@@ -50,6 +50,16 @@ public final class Turn {
         });
     }
 
+    public static void newHand() {
+        run(() -> {
+            int cards = current().getCardsInHand().size();
+            String lose = cards == 0 ? "" : cards == 1 ? "Your card is discarded. " : "All " + cards + " cards in your hand are discarded. ";
+            if (Dialogs.confirmAction("Draw a new hand?", lose + "You draw 5 new cards for 3 action points.", "Draw a new hand")) {
+                GameEngine.drawNewHand(current());
+            }
+        });
+    }
+
     public static void end() {
         run(() -> {
             int left = current().getActionPoint();

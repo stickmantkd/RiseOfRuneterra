@@ -35,6 +35,7 @@ public final class Rulebook {
                 new Rule("Action points", "You have 3 action points each turn. The turn ends when they are used up, or when you press End turn. Points are not saved for later."),
                 new Rule("For 1 point", "Draw a card, play a Hero, Item or Magic card, or use the ability of a Hero in your party."),
                 new Rule("For 2 points", "Attack an objective. The points are spent whether you win or lose."),
+                new Rule("For 3 points", "Discard your whole hand and draw 5 new cards. You can do this with an empty hand too."),
                 new Rule("Free actions", "When a card says you may play something for free, it costs no action points."),
                 new Rule("Shortcuts", "D draws a card, E ends your turn, M mutes the sound, H opens the quick guide, F11 switches full screen, and Esc opens the menu or closes a panel."),
                 new Rule("Cancelling", "If you cancel before choosing a target, a Magic or Item card returns to your hand and costs nothing. An ability that was already rolled is used up.")));
@@ -73,6 +74,7 @@ public final class Rulebook {
                 new Rule("Roll before you attack", "Use Ornn or Battle Fury first in your turn, then attack an objective with the bonus."),
                 new Rule("Save Modifier cards", "They matter most on objectives and challenges. Look at the needed number before you spend one."),
                 new Rule("Watch your opponents", "The slots under each leader show how many objectives a player has. Someone with 2 of 3 is one attack away from winning."),
+                new Rule("A bad hand", "If you cannot play anything useful, a new hand costs a whole turn but gives you 5 cards. Drawing three times gives you 3 and keeps the old ones."),
                 new Rule("Empty hand", "With no cards, you cannot be made to discard, but you also cannot challenge or change rolls.")));
     }
 

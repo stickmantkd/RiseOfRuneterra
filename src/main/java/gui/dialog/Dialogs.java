@@ -269,7 +269,7 @@ public final class Dialogs {
             VBox rules = new VBox(13,
                     step("Win", "Defeat 3 objectives, or finish a party with all six classes: your leader and 5 Heroes."),
                     classLegend(),
-                    step("On your turn", "Spend 3 action points. Draw a card, play a card or use an ability for 1 each, or attack an objective for 2."),
+                    step("On your turn", "Spend 3 action points. Draw a card, play a card or use an ability for 1 each, attack an objective for 2, or swap your hand for 5 new cards for 3."),
                     step("Click a card", "It shows what the card does and what you can do with it. Faded cards cannot be played right now."),
                     step("Roll two dice", "Reach the number in the card's corner, such as 8+. Anyone may change a roll with a Modifier card."),
                     step("Watch out", "Other players can challenge the Heroes you play."));

@@ -14,6 +14,7 @@ Players take turns. Each turn gives you 3 action points (AP). Press End turn to 
 | Play a Hero, Item or Magic card | 1 AP |
 | Use a Hero's ability (once per turn each) | 1 AP |
 | Try to defeat an objective | 2 AP |
+| Discard your hand and draw 5 new cards | 3 AP |
 
 **You win** by defeating 3 objectives, or by having 5 Heroes of different classes that also differ from your leader's class.
 

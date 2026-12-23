@@ -149,6 +149,25 @@ class GameEngineTest extends GameTestBase {
     }
 
     @Test
+    void newHandReplacesEveryCard() {
+        BaseCard old = new BattleFury();
+        p1.addCardToHand(old);
+        GameEngine.drawNewHand(p1);
+        assertEquals(5, p1.getCardsInHand().size());
+        assertTrue(discardPile().contains(old));
+        assertEquals(0, p1.getActionPoint());
+    }
+
+    @Test
+    void newHandNeedsThreePoints() {
+        p1.addCardToHand(new BattleFury());
+        p1.decreaseActionPoint(1);
+        GameEngine.drawNewHand(p1);
+        assertEquals(1, p1.getCardsInHand().size());
+        assertEquals(2, p1.getActionPoint());
+    }
+
+    @Test
     void endingTheTurnGivesUpTheRemainingPoints() {
         GameEngine.drawCard(p1);
         GameEngine.endTurn(p1);

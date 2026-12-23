@@ -32,7 +32,7 @@ final class Sidebar extends VBox {
     private final Label pointsText = new Label();
     /** Kept here because the log only holds a weak link to it. */
     private InvalidationListener logListener;
-    private final Button draw, play, ability, objective, deck, discard, objectives, mute;
+    private final Button draw, play, ability, objective, newHand, deck, discard, objectives, mute;
 
     Sidebar() {
         super(8);
@@ -49,6 +49,7 @@ final class Sidebar extends VBox {
         ability = action("Use an ability", "1 AP", Icons.ABILITY, Turn::chooseAbility);
         objective = action("Try an objective", "2 AP", Icons.OBJECTIVE, Turn::chooseObjective);
 
+        newHand = action("New hand", "3 AP", Icons.NEW_HAND, Turn::newHand);
         Button endTurn = action("End turn", "", Icons.END_TURN, Turn::end);
 
         deck = action("Deck", "", Icons.DECK, () -> Dialogs.pile("Cards left in the deck",
@@ -63,7 +64,7 @@ final class Sidebar extends VBox {
         Button menu = Dialogs.button("Menu", "quiet", GameUI::pause);
         HBox tools = new HBox(8, help, mute, menu);
 
-        getChildren().addAll(turn, gap(6), draw, play, ability, objective, endTurn, gap(6), deck, discard, objectives, gap(6), log(), tools);
+        getChildren().addAll(turn, gap(6), draw, play, ability, objective, newHand, endTurn, gap(6), deck, discard, objectives, gap(6), log(), tools);
         update();
     }
 
@@ -88,6 +89,7 @@ final class Sidebar extends VBox {
         play.setDisable(ap < 1 || player.handIsEmpty());
         ability.setDisable(ap < 1 || player.boardIsEmpty());
         objective.setDisable(ap < 2);
+        newHand.setDisable(ap < GameEngine.NEW_HAND_COST);
         count(deck, GameEngine.deck.getGameDeck().size());
         count(discard, GameEngine.deck.getDiscardPile().size());
         count(objectives, GameEngine.objectiveDeck.getObjectiveDeck().size());
