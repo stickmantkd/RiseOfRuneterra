@@ -16,7 +16,7 @@ public final class RichText {
 
     /** The rule words explained in the rulebook. */
     private static final Pattern RULE_WORDS =
-            Pattern.compile("\\b(draws?|discards?|destroy(?:s|ed)?|steals?|sacrifices?|challenged?)\\b", Pattern.CASE_INSENSITIVE);
+            Pattern.compile("\\b(draws?|discard(?:s|ed)?(?! pile)|destroy(?:s|ed)?|steals?|sacrific(?:es?|ed)|challenged?)\\b", Pattern.CASE_INSENSITIVE);
 
     private RichText() {}
 

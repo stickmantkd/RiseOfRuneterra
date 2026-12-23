@@ -1,6 +1,6 @@
 # Rise of Runeterra
 
-A four-player card game for one computer, built with Java and JavaFX. The rules follow the board game *Here to Slay*, with a League of Legends theme.
+A card game for two to six players on one computer, built with Java and JavaFX. The rules follow the board game *Here to Slay*, with a League of Legends theme.
 
 ![Game board](screenshots/board.png)
 
@@ -18,17 +18,19 @@ Players take turns. Each turn gives you 3 action points (AP).
 **You win** by defeating 3 objectives, or by having 5 Heroes of different classes that also differ from your leader's class.
 
 - **Rolls** use two dice. The badge on a Hero, such as `8+`, is the roll its ability needs.
-- **Modifier cards** raise or lower any roll, including other players' rolls.
+- **Modifier cards** raise or lower any roll, including other players' rolls. The whole table is asked once per roll, and players hold a button to look at their own cards.
 - **Challenge cards** can stop another player from playing a Hero. Both players roll, and the challenger wins ties.
 - **Hands are hidden.** The active player sits at the bottom of the table, and the game asks you to pass the screen between turns.
 
 Each class has its own symbol: dagger (Assassin), axe (Fighter), hat (Mage), crosshair (Marksman), heart (Support) and shield (Tank). A symbol on an objective shows the class you need. The objectives each player has defeated appear under their leader.
 
-Click any card to read it and use it. Objectives you can attempt have a green border. Press H in the game for the rules and shortcuts.
+Click any card to read it and use it. Faded cards cannot be played right now, and opening one explains why. Objectives you can attempt have a green border. When a card needs a target, click the Hero on the board.
+
+At the start of each turn, the game shows what that player missed. Press H for a quick guide, which also opens the full rulebook. Press Esc for the menu.
 
 The game has 18 Heroes, 6 leaders, 8 objectives and a 107-card deck.
 
-![Choosing whether to change a roll](screenshots/modifier.png)
+![Choosing a Hero on the board](screenshots/target.png)
 
 ## Run it
 
@@ -62,7 +64,7 @@ The rule tests cover turns, challenges, objectives and card effects. One of them
 
 ## Sound
 
-The dice, click and hover sounds come from the course version. All other effects and the music are synthesized by [`tools/make_sounds.py`](tools/make_sounds.py). Volume, mute and a setting to skip animations are under Settings.
+The dice, click and hover sounds come from the course version. All other effects and the music are synthesized by [`tools/make_sounds.py`](tools/make_sounds.py). Volume, mute, large text and a setting to skip animations are under Settings.
 
 ## Credits
 
