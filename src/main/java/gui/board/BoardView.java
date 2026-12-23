@@ -35,9 +35,11 @@ import java.util.Set;
 public final class BoardView extends HBox {
 
     private static final double MINI = 52;
-    private static final double OBJECTIVE = 158;
+    private static final double OBJECTIVE = 134;
     private static final double PARTY = 96;
-    private static final double HAND = 108;
+    private static final double HAND = 104;
+    /** Three trophies are exactly as wide as the active player's leader. */
+    private static final double TROPHY = 30;
     private static final double HAND_WIDTH = 1070;
 
     private static BoardView instance;
@@ -106,8 +108,7 @@ public final class BoardView extends HBox {
         Label name = styled(player.getName(), "player-name");
         Region space = new Region();
         HBox.setHgrow(space, Priority.ALWAYS);
-        HBox header = new HBox(10, name, space, new Label(count(player.getCardsInHand().size(), "card")),
-                new Label(player.getOwnedObjectiveCount() + " of 3 objectives"));
+        HBox header = new HBox(10, name, space, new Label(count(player.getCardsInHand().size(), "card")));
         header.setAlignment(Pos.BASELINE_LEFT);
 
         HBox row = new HBox(5, CardView.of(player.getOwnedLeader(), MINI).onSelect(() -> Dialogs.leader(player)));
@@ -115,7 +116,9 @@ public final class BoardView extends HBox {
             row.getChildren().add(hero == null ? CardView.slot(MINI)
                     : CardView.of(hero, MINI).onSelect(() -> Dialogs.card(hero, null, null)));
         }
-        VBox box = new VBox(6, header, row);
+        HBox won = new HBox(10, trophies(player), new Label(player.getOwnedObjectiveCount() + " of 3 objectives"));
+        won.setAlignment(Pos.CENTER_LEFT);
+        VBox box = new VBox(6, header, row, won);
         box.getStyleClass().add("opponent");
         return box;
     }
@@ -147,8 +150,9 @@ public final class BoardView extends HBox {
     // ==========================================
 
     private Region party(Player player) {
-        HBox cards = new HBox(10, CardView.of(player.getOwnedLeader(), PARTY).onSelect(() -> Dialogs.leader(player)));
-        cards.setAlignment(Pos.CENTER_LEFT);
+        VBox leader = new VBox(4, CardView.of(player.getOwnedLeader(), PARTY).onSelect(() -> Dialogs.leader(player)), trophies(player));
+        HBox cards = new HBox(10, leader);
+        cards.setAlignment(Pos.TOP_LEFT);
         for (int i = 0; i < player.getOwnedHero().length; i++) {
             HeroCard hero = player.getHeroCard(i);
             if (hero == null) {
@@ -164,6 +168,16 @@ public final class BoardView extends HBox {
         HBox row = new HBox(28, cards, progress(player));
         row.setAlignment(Pos.CENTER);
         row.getStyleClass().add("party");
+        return row;
+    }
+
+    /** The objectives a player has defeated, shown under their leader. Empty places show how many are missing. */
+    private static HBox trophies(Player player) {
+        HBox row = new HBox(3);
+        for (Objective objective : player.getOwnedObjectives()) {
+            row.getChildren().add(objective == null ? CardView.slot(TROPHY)
+                    : CardView.trophy(objective, TROPHY).onSelect(() -> Dialogs.objective(objective, null, null)));
+        }
         return row;
     }
 

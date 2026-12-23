@@ -79,6 +79,14 @@ public final class CardView extends StackPane {
         return view;
     }
 
+    /** A defeated objective as a small trophy: artwork only, because text would not be readable. */
+    public static CardView trophy(Objective objective, double width) {
+        CardView view = new CardView(width);
+        view.addArt(ImageCache.objectivePath(objective.getName()), objective.getName());
+        view.setTip(objective.getName() + " (defeated)\n" + objective.getPrizeDescription());
+        return view;
+    }
+
     /** The back of a card, for cards the viewer should not see. */
     public static CardView faceDown(double width) {
         CardView view = new CardView(width);
