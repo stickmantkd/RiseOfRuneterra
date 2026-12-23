@@ -83,7 +83,7 @@ The dice, click and hover sounds come from the course version. All other effects
 
 This is an unofficial student project. It is not endorsed by Riot Games or Unstable Games, and it is not for commercial use.
 
-The game started as a team project for the Programming Methodology course at Chulalongkorn University (CEDT), finished in March 2026. Parts of the code were written with help from Google Gemini and Claude Code.
+The game was originally developed as a group project for a university course and completed in March 2026. Parts of the code were written with help from Google Gemini and Claude Code.
 
 ## Patch notes
 
