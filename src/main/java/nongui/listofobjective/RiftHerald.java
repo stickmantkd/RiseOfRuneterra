@@ -27,9 +27,9 @@ public class RiftHerald extends Objective {
                 8,
                 12
         );
-        setRequirementDescription("Requires at least 1 Hero and 1 Assassin.");
-        setPrizeDescription("8+ | Cards you play cannot be challenged.");
-        setPunishmentDescription("7- | DISCARD 2 cards.");
+        setRequirementDescription("An Assassin Hero in your party.");
+        setPrizeDescription("Heroes you play cannot be challenged.");
+        setPunishmentDescription("Discard 2 cards.");
     }
 
     @Override

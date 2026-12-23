@@ -24,7 +24,7 @@ public class Ornn extends HeroCard {
         super(
                 "Ornn",
                 "I have made this. It is good.",
-                "Master Craftsman: Roll 9+. +5 to all of your rolls until the end of your turn.",
+                "Master Craftsman: Add 5 to all of your rolls until the end of your turn.",
                 UnitClass.Tank,
                 9
         );

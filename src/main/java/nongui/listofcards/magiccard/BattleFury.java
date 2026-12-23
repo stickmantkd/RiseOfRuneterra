@@ -19,7 +19,7 @@ public class BattleFury extends MagicCard {
         super(
                 "Battle Fury",
                 "I've been told I have a... temper.",
-                "+2 to all of your rolls until the end of your turn."
+                "Add 2 to all of your rolls until the end of your turn."
         );
     }
 

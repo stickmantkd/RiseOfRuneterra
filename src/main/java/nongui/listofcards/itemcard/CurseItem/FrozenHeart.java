@@ -18,7 +18,7 @@ public class FrozenHeart extends ItemCard {
         super(
                 "Frozen Heart",
                 "Its chill slows more than your enemies.",
-                "Each time you roll to use this Hero card's effect, -2 to your roll."
+                "Subtract 2 from every roll for this Hero's ability."
         );
     }
 

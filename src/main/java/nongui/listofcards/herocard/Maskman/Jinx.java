@@ -23,7 +23,7 @@ public class Jinx extends HeroCard {
         super(
                 "Jinx",
                 "Rules are made to be broken... like buildings! Or people!",
-                "Get Excited!: Roll 10+. DRAW cards until you have 7 cards in your hand.",
+                "Get Excited!: Draw cards until you have 7 in your hand.",
                 UnitClass.Maskman,
                 10
         );

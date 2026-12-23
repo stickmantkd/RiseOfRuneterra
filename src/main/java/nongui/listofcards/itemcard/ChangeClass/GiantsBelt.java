@@ -18,7 +18,7 @@ public class GiantsBelt extends ClassChangingItemCard {
         super(
                 "Giants Belt",
                 "A belt that once held the trousers of a mountain giant.",
-                "Change class to Tank",
+                "This Hero becomes a Tank.",
                 UnitClass.Tank
         );
     }

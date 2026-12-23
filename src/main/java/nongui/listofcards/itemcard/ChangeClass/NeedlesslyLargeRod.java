@@ -18,7 +18,7 @@ public class NeedlesslyLargeRod extends ClassChangingItemCard {
         super(
                 "Needlessly Large Rod",
                 "Pure magical power condensed into a heavy staff.",
-                "Change class to Mage",
+                "This Hero becomes a Mage.",
                 UnitClass.Mage
         );
     }

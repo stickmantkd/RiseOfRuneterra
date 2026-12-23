@@ -18,7 +18,7 @@ public class BlueBuff extends ItemCard {
         super(
                 "Blue Buff",
                 "A crest of ancient stone that grants infinite clarity.",
-                "Each time you roll to use this Hero card's effect, +2 to your roll."
+                "Add 2 to every roll for this Hero's ability."
         );
     }
 

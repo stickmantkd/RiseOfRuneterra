@@ -65,6 +65,7 @@
 .point { -fx-background-color: -gold; }
 .point-spent { -fx-background-color: #6b4c18, #1e0f02; -fx-background-insets: 0, 1.5; }
 .log { -fx-padding: 10; }
+.rule-page { -fx-padding: 16; }
 .log-turn { -fx-font-weight: bold; -fx-text-fill: -gold; -fx-padding: 6 0 0 0; }
 .log .rich, .log .rich-strong { -fx-font-size: 13px; }
 .log-detail .rich, .log-detail .rich-strong { -fx-fill: -muted; -fx-font-weight: normal; }

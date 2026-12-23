@@ -27,9 +27,9 @@ public class InfernalDrake extends Objective {
                 8,
                 12
         );
-        setRequirementDescription("Requires at least 1 Hero and 1 Fighter.");
-        setPrizeDescription("8+ | Each time you roll for a Challenge card, +1 to your roll.");
-        setPunishmentDescription("7- | DISCARD 2 cards.");
+        setRequirementDescription("A Fighter Hero in your party.");
+        setPrizeDescription("Add 1 to all of your challenge rolls.");
+        setPunishmentDescription("Discard 2 cards.");
     }
 
     @Override

@@ -20,6 +20,6 @@ public class Zed extends LeaderCard {
                 "supreme leader of the Order of Shadow who strikes without mercy.",
                 UnitClass.Assassin
         );
-        setAbilityDescription("Every time you equip an Item card to a Hero, DRAW 1 card from the deck.");
+        setAbilityDescription("Each time you equip an Item, draw a card.");
     }
 }

@@ -20,6 +20,6 @@ public class Teemo extends LeaderCard {
                 "Cunning scout who turns battlefields into traps.",
                 UnitClass.Maskman
         );
-        setAbilityDescription("Add +1 to your roll when attempting to complete an Objective.");
+        setAbilityDescription("Add 1 to your rolls against objectives.");
     }
 }

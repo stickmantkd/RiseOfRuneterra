@@ -27,7 +27,7 @@ public class Shaco extends HeroCard {
                 "Shaco",
                 "The joke's on you!",
                 // Adjusted description to match actual code logic (Stealing a Hero)
-                "Hallucinate: Roll 9+. STEAL a Hero card from another player's board.",
+                "Hallucinate: Steal a Hero from another player.",
                 UnitClass.Assassin,
                 9
         );

@@ -27,9 +27,9 @@ public class GreaterMurkWolf extends Objective {
                 8,
                 12
         );
-        setRequirementDescription("Requires at least 1 Hero and 1 Mage.");
-        setPrizeDescription("8+ | Each time you DRAW a Magic card, you may play it immediately.");
-        setPunishmentDescription("7- | DISCARD 2 cards.");
+        setRequirementDescription("A Mage Hero in your party.");
+        setPrizeDescription("Each time you draw a Magic card, you may play it for free.");
+        setPunishmentDescription("Discard 2 cards.");
     }
 
     @Override

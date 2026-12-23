@@ -18,7 +18,7 @@ public class AbyssalMask extends ItemCard {
         super(
                 "Abyssal Mask",
                 "The abyss does not protect you—it devours what remains.",
-                "You cannot use this Hero card's effect."
+                "This Hero cannot use its ability."
         );
     }
 

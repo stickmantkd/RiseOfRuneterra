@@ -20,6 +20,6 @@ public class Soraka extends LeaderCard {
                 "Starlit guardian who heals without hesitation.",
                 UnitClass.Support
         );
-        setAbilityDescription("Add +1 to your roll when activating a Hero card's ability.");
+        setAbilityDescription("Add 1 to every roll for your Heroes' abilities.");
     }
 }

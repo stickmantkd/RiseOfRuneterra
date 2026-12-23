@@ -27,7 +27,7 @@ public class Akali extends HeroCard {
         super(
                 "Akali",
                 "Fear the assassin with no master.",
-                "Perfect Execution: Roll 8+. Pull a card from each player with an Assassin.",
+                "Perfect Execution: Take a random card from the hand of each other player who has an Assassin Hero.",
                 UnitClass.Assassin,
                 8
         );

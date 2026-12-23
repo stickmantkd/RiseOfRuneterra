@@ -21,7 +21,7 @@ public class ChallengeCard extends TriggerCard {
         super(
                 "Challenge Card",
                 "Save your words; we speak with blades.",
-                "You may play this card when another player attempts to play a Hero, Item, or Magic card. CHALLENGE that card.",
+                "Play this when another player plays a Hero. You both roll. If your roll is equal or higher, their Hero is discarded.",
                 "Challenge Card"
         );
     }

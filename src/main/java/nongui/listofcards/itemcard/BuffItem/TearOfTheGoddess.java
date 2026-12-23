@@ -18,7 +18,7 @@ public class TearOfTheGoddess extends ItemCard {
         super(
                 "Tear of the Goddess",
                 "A relic that rewards persistence with wisdom.",
-                "If you unsuccessfully roll to use this Hero card's effect, DRAW a card."
+                "When a roll for this Hero's ability fails, its owner draws a card."
         );
     }
 

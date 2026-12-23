@@ -24,7 +24,7 @@ public class Fiora extends HeroCard {
         super(
                 "Fiora",
                 "I demand satisfaction.",
-                "Riposte: Roll 8+. DESTROY a Hero card.",
+                "Riposte: Destroy any Hero.",
                 UnitClass.Fighter,
                 8
         );

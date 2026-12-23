@@ -27,9 +27,9 @@ public class BlueSentinel extends Objective {
                 8,
                 12
         );
-        setRequirementDescription("Requires at least 1 Hero and 1 Support.");
-        setPrizeDescription("8+ | Each time you roll for a Hero card's effect, +1 to your roll.");
-        setPunishmentDescription("7- | DISCARD 2 cards.");
+        setRequirementDescription("A Support Hero in your party.");
+        setPrizeDescription("Add 1 to every roll for your Heroes' abilities.");
+        setPunishmentDescription("Discard 2 cards.");
     }
 
     @Override

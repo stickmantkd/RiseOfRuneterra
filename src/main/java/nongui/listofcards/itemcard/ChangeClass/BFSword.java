@@ -18,7 +18,7 @@ public class BFSword extends ClassChangingItemCard {
         super(
                 "BFSword",
                 "clank! clank!",
-                "Change class to Fighter",
+                "This Hero becomes a Fighter.",
                 UnitClass.Fighter
         );
     }

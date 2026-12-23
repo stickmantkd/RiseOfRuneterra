@@ -28,7 +28,7 @@ public class Olaf extends HeroCard {
         super(
                 "Olaf",
                 "Leave nothing behind!",
-                "Ragnarok: Roll 10+. DISCARD up to 3 cards. For each card discarded, DESTROY a Hero card.",
+                "Ragnarok: Discard up to 3 cards. For each one, destroy any Hero.",
                 UnitClass.Fighter,
                 10
         );

@@ -24,7 +24,7 @@ public class Nautilus extends HeroCard {
         super(
                 "Nautilus",
                 "Beware the depths.",
-                "Dredge Line: Roll 6+. Search the discard pile for a Modifier card and add it to your hand.",
+                "Dredge Line: Take a Modifier card from the discard pile into your hand.",
                 UnitClass.Tank,
                 6
         );

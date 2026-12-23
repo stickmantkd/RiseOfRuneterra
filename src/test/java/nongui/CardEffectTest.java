@@ -186,6 +186,16 @@ class CardEffectTest extends GameTestBase {
         assertEquals(1, discardPile().size());
     }
 
+    /** "Another player" and "any" must mean what the rulebook says. */
+    @Test
+    void cardTextIsPlainAndComplete() {
+        for (BaseCard card : GameEngine.deck.getGameDeck()) {
+            String text = card.getAbilityDescription();
+            assertFalse(text.matches(".*\\b[A-Z]{4,}\\b.*"), card.getName() + ": " + text);
+            if (!(card instanceof ModifierCard)) assertTrue(text.endsWith("."), card.getName() + ": " + text);
+        }
+    }
+
     /** The class symbol on an objective must match what it really accepts. */
     @Test
     void objectivesAcceptTheClassTheyShow() {

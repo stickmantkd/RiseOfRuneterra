@@ -22,7 +22,7 @@ public class Neeko extends HeroCard {
         super(
                 "Neeko",
                 "Neeko is not a sad tomato. She is a strong tomato!",
-                "Inherent Glamour: Roll 6+. Choose a player. STEAL a Hero from that player and move this card to their Party.",
+                "Inherent Glamour: Steal a Hero from another player. Neeko joins their party in return.",
                 UnitClass.Support,
                 6
         );

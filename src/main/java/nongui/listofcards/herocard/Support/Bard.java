@@ -23,7 +23,7 @@ public class Bard extends HeroCard {
         super(
                 "Bard",
                 "*Mystical chime noises*",
-                "Traveler's Call: Roll 7+. DRAW 2 cards.",
+                "Traveler's Call: Draw 2 cards.",
                 UnitClass.Support,
                 7
         );

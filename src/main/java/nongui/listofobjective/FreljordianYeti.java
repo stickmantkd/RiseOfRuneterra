@@ -27,9 +27,9 @@ public class FreljordianYeti extends Objective {
                 8,
                 12
         );
-        setRequirementDescription("Requires at least 1 Hero and 1 Marksman.");
-        setPrizeDescription("8+ | Each time you DRAW an Item card, you may play it immediately.");
-        setPunishmentDescription("7- | DISCARD 2 cards.");
+        setRequirementDescription("A Marksman Hero in your party.");
+        setPrizeDescription("Each time you draw an Item, you may play it for free.");
+        setPunishmentDescription("Discard 2 cards.");
     }
 
     @Override

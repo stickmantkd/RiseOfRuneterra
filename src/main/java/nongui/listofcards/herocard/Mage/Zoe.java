@@ -26,7 +26,7 @@ public class Zoe extends HeroCard {
         super(
                 "Zoe",
                 "More sparkles! More!",
-                "Spell Thief: Roll 6+. DRAW a card. If it is a Magic card, you may play it immediately and DRAW a second card.",
+                "Spell Thief: Draw a card. If it is a Magic card, you may play it for free, and you draw another card.",
                 UnitClass.Mage,
                 6
         );

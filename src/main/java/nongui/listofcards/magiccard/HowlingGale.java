@@ -23,7 +23,7 @@ public class HowlingGale extends MagicCard {
         super(
                 "Howling Gale",
                 "And you thought it was just a breeze!",
-                "Return an Item card equipped to any player's Hero card to that player's hand, then DRAW a card."
+                "Return an equipped Item to the hand of the Hero's owner, then draw a card."
         );
     }
 

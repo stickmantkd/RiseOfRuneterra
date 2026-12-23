@@ -26,9 +26,9 @@ public class ElderDragon extends Objective {
                 10,
                 12
         );
-        setRequirementDescription("Requires at least 4 Hero cards on your board.");
-        setPrizeDescription("10+ | MAX Action Points +1 (Permanent).");
-        setPunishmentDescription("9- | Sacrifice (DISCARD) 1 of your Hero cards.");
+        setRequirementDescription("At least 4 Heroes in your party.");
+        setPrizeDescription("You have 1 more action point every turn.");
+        setPunishmentDescription("Sacrifice a Hero.");
     }
 
     @Override

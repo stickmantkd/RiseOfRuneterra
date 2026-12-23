@@ -25,7 +25,7 @@ public class Veigar extends HeroCard {
         super(
                 "Veigar",
                 "Know that if the tables were turned, I would show you no mercy!",
-                "Primordial Burst: Roll 7+. Choose a player. That player must SACRIFICE a Hero card.",
+                "Primordial Burst: Choose any player. They sacrifice a Hero.",
                 UnitClass.Mage,
                 7
         );
@@ -42,7 +42,7 @@ public class Veigar extends HeroCard {
      */
     @Override
     public void useAbility(Player player) {
-        Player target = GameChoice.selectPlayer(player, GameplayUtils.playersWithHeroes(), "Choose a player who must SACRIFICE a Hero");
+        Player target = GameChoice.selectPlayer(player, GameplayUtils.playersWithHeroes(), "Choose a player who sacrifices a Hero");
         if (target == null) return;
 
         GameplayUtils.sacrificeHero(target, 1, "Primordial Burst");

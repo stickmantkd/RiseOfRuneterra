@@ -24,7 +24,7 @@ public class Volibear extends HeroCard {
         super(
                 "Volibear",
                 "I am the storm!",
-                "Thundering Smash: Roll 5+. Choose a player. That player must DISCARD 2 cards.",
+                "Thundering Smash: Choose any player. They discard 2 cards.",
                 UnitClass.Fighter,
                 5
         );
@@ -41,7 +41,7 @@ public class Volibear extends HeroCard {
      */
     @Override
     public void useAbility(Player player) {
-        Player target = GameChoice.selectPlayer(player, GameplayUtils.playersWithCards(), "Choose a player who must DISCARD 2 cards");
+        Player target = GameChoice.selectPlayer(player, GameplayUtils.playersWithCards(), "Choose a player who discards 2 cards");
         if (target == null) return;
 
         GameplayUtils.discardCards(target, 2, "Thundering Smash");

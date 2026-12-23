@@ -20,6 +20,6 @@ public class Garen extends LeaderCard {
                 "Commander who stands for Demacian honor.",
                 UnitClass.Tank
         );
-        setAbilityDescription("When playing a Modifier card, you may increase its bonus by +1 or its penalty by -1.");
+        setAbilityDescription("Your Modifier cards are 1 stronger: bonuses add 1 more, and penalties subtract 1 more.");
     }
 }

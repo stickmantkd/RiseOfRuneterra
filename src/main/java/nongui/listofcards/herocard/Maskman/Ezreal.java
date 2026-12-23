@@ -28,7 +28,7 @@ public class Ezreal extends HeroCard {
         super(
                 "Ezreal",
                 "Time for a true display of skill!",
-                "Prodigal Explorer: Roll 8+. DRAW 2 cards. If at least one of these cards is an Item card, you may play one of them immediately.",
+                "Prodigal Explorer: Draw 2 cards. If you drew an Item, you may play one for free.",
                 UnitClass.Maskman,
                 8
         );

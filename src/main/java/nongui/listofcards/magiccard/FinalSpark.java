@@ -20,7 +20,7 @@ public class FinalSpark extends MagicCard {
         super(
                 "Final Spark",
                 "DEMACIA!!!",
-                "DISCARD a card, then DESTROY a Hero card."
+                "Discard a card, then destroy any Hero."
         );
     }
 

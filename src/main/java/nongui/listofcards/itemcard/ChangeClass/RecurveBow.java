@@ -18,7 +18,7 @@ public class RecurveBow extends ClassChangingItemCard {
         super(
                 "Recurve Bow",
                 "Tightly strung and ready to whistle through the air.",
-                "Change class to Marksman",
+                "This Hero becomes a Marksman.",
                 UnitClass.Maskman
         );
     }

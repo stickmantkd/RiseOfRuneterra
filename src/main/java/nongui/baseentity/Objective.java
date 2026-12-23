@@ -112,7 +112,7 @@ public abstract class Objective {
     public boolean tryToComplete(int index, Player player) {
         // 1. ตรวจสอบเงื่อนไขฮีโร่
         if (!canTry(player)) {
-            GameEngine.ui().showMessage("Requirement not met", "Requirement: " + getRequirementDescription());
+            GameEngine.ui().showMessage("Requirement not met", "You need: " + getRequirementDescription());
             return false;
         }
 

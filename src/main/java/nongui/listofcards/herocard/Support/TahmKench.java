@@ -24,7 +24,7 @@ public class TahmKench extends HeroCard {
         super(
                 "Tahm Kench",
                 "Call me king, call me demon.",
-                "An Acquired Taste: Roll 9+. Trade hands with another player.",
+                "An Acquired Taste: Trade hands with another player.",
                 UnitClass.Support,
                 9
         );

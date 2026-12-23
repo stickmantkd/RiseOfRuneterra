@@ -20,7 +20,7 @@ public class Charm extends MagicCard {
         super(
                 "Charm",
                 "Don't you trust me?",
-                "DISCARD 2 cards, then STEAL a Hero card."
+                "Discard 2 cards, then steal a Hero from another player."
         );
     }
 

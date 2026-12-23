@@ -20,6 +20,6 @@ public class Darius extends LeaderCard {
                 "Noxian general who executes weakened enemies.",
                 UnitClass.Fighter
         );
-        setAbilityDescription("Add +2 to your roll whenever you Challenge another player.");
+        setAbilityDescription("Add 2 to all of your challenge rolls.");
     }
 }

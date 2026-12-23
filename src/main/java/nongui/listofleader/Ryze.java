@@ -20,6 +20,6 @@ public class Ryze extends LeaderCard {
                 "Ancient archmage who safeguards the World Runes.",
                 UnitClass.Mage
         );
-        setAbilityDescription("Every time you play a Magic card, DRAW 1 card from the deck.");
+        setAbilityDescription("Each time you play a Magic card, draw a card.");
     }
 }

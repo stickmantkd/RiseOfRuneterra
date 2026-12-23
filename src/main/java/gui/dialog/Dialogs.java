@@ -180,7 +180,8 @@ public final class Dialogs {
             facts.getChildren().add(fact("Effect", "+" + modifier.getPositiveModifier() + " or −"
                     + Math.abs(modifier.getNegativeModifier()) + " to any roll. You are asked when someone rolls."));
         } else {
-            facts.getChildren().add(fact(card.getType(), card.getAbilityDescription()));
+            String heading = card instanceof HeroCard hero ? "Ability, needs a roll of " + hero.getRollTarget() + " or more" : card.getType();
+            facts.getChildren().add(fact(heading, card.getAbilityDescription()));
         }
         return details(CardView.of(card, 220), card.getName(), card.getFlavorText(), facts, action, blocked);
     }
@@ -188,8 +189,8 @@ public final class Dialogs {
     public static boolean objective(Objective objective, String action, String blocked) {
         VBox facts = new VBox(10,
                 fact("You need", objective.getRequirementDescription()),
-                fact("Win", objective.getPrizeDescription()),
-                fact("Lose", objective.getPunishmentDescription()));
+                fact("Roll " + objective.getMinTargetRoll() + " or more: defeat it", objective.getPrizeDescription()),
+                fact("Roll " + (objective.getMinTargetRoll() - 1) + " or less: it strikes back", objective.getPunishmentDescription()));
         if (objective.getRequiredClass() != null) {
             facts.getChildren().add(1, classFact("Class needed", objective.getRequiredClass()));
         }
@@ -255,18 +256,25 @@ public final class Dialogs {
     // Help and Settings
     // ==========================================
 
+    /** The rules on one page. Details are in the {@link Rulebook}. */
     public static void help() {
-        Overlay.ask(true, close -> {
-            VBox rules = new VBox(12,
-                    fact("Goal", "Defeat 3 objectives, or fill your party with 5 Heroes of different classes that also differ from your leader's class."),
+        boolean more = Overlay.ask(false, close -> {
+            VBox rules = new VBox(13,
+                    step("Win", "Defeat 3 objectives, or finish a party with all six classes: your leader and 5 Heroes."),
                     classLegend(),
-                    fact("Your turn", "You have 3 action points. Drawing a card, playing a card and using a Hero's ability cost 1 each. Trying an objective costs 2."),
-                    fact("Rolls", "Roll two dice. The number in a card's corner, such as 8+, is what you need. A new Hero rolls for its ability right away, for free."),
-                    fact("Modifier cards", "Any player may raise or lower any roll. The game asks everyone who holds one."),
-                    fact("Challenge cards", "When someone plays a Hero, you may challenge it. Both roll, and the challenger wins ties. If the challenger wins, the Hero is discarded."),
-                    fact("Shortcuts", "D draws a card, M mutes the sound, H opens this help, F11 switches full screen, and Esc opens the menu or closes a panel."));
-            return panel("How to play", null, rules, button("Close", "primary", () -> close.accept(true)));
+                    step("On your turn", "Spend 3 action points. Draw a card, play a card or use an ability for 1 each, or attack an objective for 2."),
+                    step("Click a card", "It shows what the card does and what you can do with it. Faded cards cannot be played right now."),
+                    step("Roll two dice", "Reach the number in the card's corner, such as 8+. Anyone may change a roll with a Modifier card."),
+                    step("Watch out", "Other players can challenge the Heroes you play."));
+            return panel("How to play", null, rules,
+                    button("Close", "primary", () -> close.accept(false)),
+                    button("Open the rulebook", "quiet", () -> close.accept(true)));
         });
+        if (more) Rulebook.open();
+    }
+
+    private static Node step(String name, String text) {
+        return new VBox(2, styled(new Label(name), "fact-name"), RichText.rules(text, 560));
     }
 
     /** What a player can do from the pause menu. */
@@ -279,6 +287,7 @@ public final class Dialogs {
                 VBox list = new VBox(10,
                         wide(button("Resume", "primary", () -> close.accept(PauseChoice.RESUME))),
                         wide(button("How to play", "quiet", Dialogs::help)),
+                        wide(button("Rulebook", "quiet", Rulebook::open)),
                         wide(button("Settings", "quiet", Dialogs::settings)),
                         wide(button("Restart game", "quiet", () -> close.accept(PauseChoice.RESTART))),
                         wide(button("Change players", "quiet", () -> close.accept(PauseChoice.CHANGE_PLAYERS))),
@@ -382,14 +391,14 @@ public final class Dialogs {
     }
 
     private static Node fact(String name, String text) {
-        return new VBox(2, styled(new Label(name), "fact-name"), wrapped(text, 520));
+        return new VBox(2, styled(new Label(name), "fact-name"), RichText.rules(text, 330));
     }
 
     private static Node classFact(String name, UnitClass unitClass) {
         return new VBox(4, styled(new Label(name), "fact-name"), new Label(unitClass.toString(), ClassIcon.of(unitClass, 26)));
     }
 
-    private static Node classLegend() {
+    static Node classLegend() {
         HBox row = new HBox(14);
         for (UnitClass unitClass : UnitClass.values()) {
             row.getChildren().add(new Label(unitClass.toString(), ClassIcon.of(unitClass, 22)));

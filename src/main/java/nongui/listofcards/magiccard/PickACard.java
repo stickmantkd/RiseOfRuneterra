@@ -19,7 +19,7 @@ public class PickACard extends MagicCard {
         super(
                 "Pick a Card",
                 "Lady Luck is smilin'.",
-                "DRAW 3 cards and DISCARD a card."
+                "Draw 3 cards, then discard a card."
         );
     }
 

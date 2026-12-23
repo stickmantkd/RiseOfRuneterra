@@ -24,7 +24,7 @@ public class Zilean extends HeroCard {
         super(
                 "Zilean",
                 "I knew you would do that.",
-                "Rewind: Roll 5+. Search the discard pile for a Magic card and add it to your hand.",
+                "Rewind: Take a Magic card from the discard pile into your hand.",
                 UnitClass.Mage,
                 5
         );

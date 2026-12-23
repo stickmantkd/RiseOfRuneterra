@@ -18,7 +18,7 @@ public class SerratedDirk extends ClassChangingItemCard {
         super(
                 "Serrated Dirk",
                 "Sharp enough to cut through shadows themselves.",
-                "Change class to Assassin",
+                "This Hero becomes an Assassin.",
                 UnitClass.Assassin
         );
     }

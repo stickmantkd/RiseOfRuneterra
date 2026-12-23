@@ -25,7 +25,7 @@ public class Caitlyn extends HeroCard {
         super(
                 "Caitlyn",
                 "Meet the long gun of the law.",
-                "Ace in the Hole: Roll 9+. DESTROY a Hero card and DRAW a card.",
+                "Ace in the Hole: Destroy any Hero, then draw a card.",
                 UnitClass.Maskman,
                 9
         );

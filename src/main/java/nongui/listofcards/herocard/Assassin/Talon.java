@@ -28,7 +28,7 @@ public class Talon extends HeroCard {
         super(
                 "Talon",
                 "Live by the blade, die by the blade.",
-                "Cutthroat: Roll 6+. Pull up to 2 cards and DISCARD 1",
+                "Cutthroat: Take 2 random cards from another player's hand, then discard one of them. If they have only one card, you keep it.",
                 UnitClass.Assassin,
                 6
         );
@@ -57,7 +57,7 @@ public class Talon extends HeroCard {
 
         // The discard is only required when two cards were pulled.
         if (pulled.size() == 2) {
-            int choice = GameChoice.selectCard(player, "Cutthroat", "Choose one pulled card to DISCARD", pulled);
+            int choice = GameChoice.selectCard(player, "Cutthroat", "Choose one of the cards to discard", pulled);
             GameEngine.deck.discardCard(pulled.remove(Math.max(choice, 0)));
         }
         GameEngine.ui().showStatus(player.getName() + " pulled cards from " + target.getName() + "'s hand.");

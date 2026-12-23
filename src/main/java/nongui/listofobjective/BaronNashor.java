@@ -25,9 +25,9 @@ public class BaronNashor extends Objective {
                 10,
                 12
         );
-        setRequirementDescription("Requires at least 3 Heroes.");
-        setPrizeDescription("10+ | DRAW 5 cards.");
-        setPunishmentDescription("9- | SACRIFICE 1 Hero.");
+        setRequirementDescription("At least 3 Heroes in your party.");
+        setPrizeDescription("Draw 5 cards.");
+        setPunishmentDescription("Sacrifice a Hero.");
     }
 
     @Override

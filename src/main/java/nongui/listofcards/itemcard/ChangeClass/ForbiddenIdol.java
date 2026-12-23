@@ -18,7 +18,7 @@ public class ForbiddenIdol extends ClassChangingItemCard {
         super(
                 "Forbidden Idol",
                 "A relic that whispers ancient hymns of protection.",
-                "Change class to Support",
+                "This Hero becomes a Support.",
                 UnitClass.Support
         );
     }

@@ -25,7 +25,7 @@ public class Braum extends HeroCard {
         super(
                 "Braum",
                 "Stand behind Braum!",
-                "Unbreakable: Roll 8+. Cards you play cannot be challenged for the rest of your turn.",
+                "Unbreakable: Heroes you play cannot be challenged for the rest of your turn.",
                 UnitClass.Tank,
                 8
         );

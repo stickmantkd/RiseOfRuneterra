@@ -18,7 +18,7 @@ public class DarkSeal extends ItemCard {
         super(
                 "Dark Seal",
                 "The seal drinks deeper than your victories—it drinks you.",
-                "If you successfully roll to use this Hero card's effect, DISCARD a card."
+                "When a roll for this Hero's ability succeeds, its owner discards a card."
         );
     }
 
