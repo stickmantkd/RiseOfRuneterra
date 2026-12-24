@@ -12,6 +12,9 @@ import nongui.baseentity.LeaderCard;
 import nongui.baseentity.Objective;
 import nongui.baseentity.Player;
 import nongui.baseentity.cards.HeroCard.HeroCard;
+import nongui.seat.SeatInteraction;
+import javafx.animation.PauseTransition;
+import javafx.util.Duration;
 import nongui.baseentity.cards.Itemcard.ClassChangingItemCard;
 import nongui.baseentity.cards.ModifierCard.ModifierCard;
 import nongui.baseentity.properties.UnitClass;
@@ -99,8 +102,12 @@ public final class Dialogs {
                 button("Let it pass", "quiet", () -> close.accept(false))));
     }
 
-    /** Hands the screen to the next player and shows what they missed. */
-    public static void nextTurn(Player player, GameLog.Recap recap) {
+    /**
+     * Starts a person's turn and shows what they missed.
+     *
+     * @param shared Whether other people at this screen must look away.
+     */
+    public static void nextTurn(Player player, GameLog.Recap recap, boolean shared) {
         Overlay.<Boolean>ask(null, close -> {
             VBox content = new VBox(8);
             if (!recap.isEmpty()) {
@@ -115,8 +122,8 @@ public final class Dialogs {
                 content.getStyleClass().add("log");
                 shown = scroll;
             }
-            Region panel = panel(player.getName(), "It is your turn. Make sure nobody else is looking.", recap.isEmpty() ? null : shown,
-                    button("Show my hand", "primary", () -> close.accept(true)));
+            Region panel = panel(player.getName(), shared ? "It is your turn. Make sure nobody else is looking." : "It is your turn.", recap.isEmpty() ? null : shown,
+                    button(shared ? "Show my hand" : "Start my turn", "primary", () -> close.accept(true)));
             panel.getStyleClass().add("next-turn");
             return panel;
         });
@@ -145,6 +152,12 @@ public final class Dialogs {
     public static void challengeResult(boolean success, Player challenger, Player challenged, BaseCard card, String message) {
         SoundManager.play(success ? Sound.CHALLENGE : Sound.SUCCESS);
         Overlay.ask(true, close -> {
+            // Between two bots, nobody needs to press Continue.
+            if (!SeatInteraction.isHuman(challenger) && !SeatInteraction.isHuman(challenged)) {
+                PauseTransition wait = new PauseTransition(Duration.millis(Settings.fastRolls() ? 500 : 1800));
+                wait.setOnFinished(e -> close.accept(true));
+                wait.play();
+            }
             HBox versus = new HBox(28, rollColumn(challenger, "Challenger"), CardView.of(card, CARD), rollColumn(challenged, "Defender"));
             versus.setAlignment(Pos.CENTER);
             return panel(success ? challenger.getName() + " wins the challenge" : challenged.getName() + " holds the challenge",

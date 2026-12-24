@@ -1,5 +1,6 @@
 package nongui.baseentity;
 
+import nongui.gamelogic.Purpose;
 import nongui.baseentity.cards.HeroCard.HeroCard;
 import nongui.baseentity.cards.Itemcard.ItemCard;
 import nongui.baseentity.cards.MagicCard.MagicCard;
@@ -90,7 +91,7 @@ public class Player {
         // Yeti and Murk Wolf prizes: the drawn card may be played for free.
         boolean freePlay = (canPlayItemInstantly && card instanceof ItemCard)
                 || (canPlayMagicInstantly && card instanceof MagicCard);
-        if (freePlay && GameEngine.ui().confirm(this, "Free play", "You drew " + card.getName() + ". Play it now for 0 AP?")) {
+        if (freePlay && ((ActionCard) card).whyUnplayable(this) == null && GameEngine.ui().confirm(this, Purpose.PLAY_FREE, "Free play", "You drew " + card.getName() + ". Play it now for 0 AP?", card)) {
             cardsInHand.remove(card);
             if (!((ActionCard) card).playCard(this)) cardsInHand.add(card);
         }

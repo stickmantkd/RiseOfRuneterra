@@ -82,6 +82,7 @@
 /* --- Table --- */
 .table { -fx-background-color: radial-gradient(center 50% 45%, radius 75%, #17381c, #071208); -fx-padding: 14 16 10 16; -fx-spacing: 10; }
 .opponent { -fx-background-color: rgba(8, 18, 8, 0.72); -fx-background-radius: 6; -fx-padding: 8 9 9 9; }
+.opponent.active { -fx-background-color: -gold, #0b1a0c; -fx-background-insets: 0, 2; }
 .opponent .label { -fx-font-size: 14px; -fx-text-fill: #d8cda8; }
 .opponent .player-name { -fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: -gold; }
 .party { -fx-padding: 0; }
@@ -143,6 +144,13 @@
 .tooltip { -fx-background-color: -bronze, -deep; -fx-background-insets: 0, 1; -fx-background-radius: 4, 3; -fx-text-fill: -text; -fx-font-family: "Georgia"; -fx-font-size: 14px; -fx-padding: 9 12 9 12; }
 
 /* --- Controls --- */
+.combo-box { -fx-background-color: #6b4c18, #1e0f02; -fx-background-insets: 0, 1; -fx-background-radius: 5, 4; -fx-pref-width: 150px; }
+.combo-box:hover, .combo-box:focus-visible { -fx-background-color: -gold, #2a1604; }
+.combo-box .list-cell { -fx-background-color: transparent; -fx-text-fill: -text; -fx-padding: 8 10 8 12; }
+.combo-box .arrow { -fx-background-color: -gold; }
+.combo-box .arrow-button { -fx-background-color: transparent; }
+.combo-box-popup .list-view { -fx-background-color: -bronze, #1e0f02; -fx-background-insets: 0, 1; }
+.combo-box-popup .list-cell:filled:hover, .combo-box-popup .list-cell:filled:selected { -fx-background-color: #5a3208; }
 .text-field { -fx-background-color: -bronze, #160a01; -fx-background-insets: 0, 1; -fx-background-radius: 5, 4; -fx-text-fill: -text; -fx-prompt-text-fill: #b09468; -fx-highlight-fill: -bronze; -fx-padding: 8 12 8 12; }
 .text-field:focused { -fx-background-color: -gold, #160a01; -fx-background-insets: 0, 2; }
 .slider .track { -fx-background-color: #6b4c18, #120700; -fx-background-insets: 0, 1; }
@@ -164,7 +172,8 @@
 .large-text .sidebar .title { -fx-font-size: 24px; }
 .large-text .button.action { -fx-padding: 7 7 7 7; }
 .large-text .log .rich, .large-text .log .rich-strong, .large-text .log-turn { -fx-font-size: 16px; }
-.large-text .opponent .label { -fx-font-size: 16px; }
+.large-text .opponent.active { -fx-background-color: -gold, #0b1a0c; -fx-background-insets: 0, 2; }
+.opponent .label { -fx-font-size: 16px; }
 .large-text .opponent .player-name { -fx-font-size: 17px; }
 .large-text .class-have, .large-text .class-missing { -fx-font-size: 16px; }
 .large-text .card-state { -fx-font-size: 16px; }

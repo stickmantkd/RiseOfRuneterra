@@ -4,7 +4,7 @@ import gui.card.CardView;
 import nongui.baseentity.BaseCard;
 import nongui.baseentity.Player;
 import nongui.baseentity.cards.ModifierCard.ModifierCard;
-import nongui.gamelogic.GameEngine;
+import nongui.seat.SeatInteraction;
 import nongui.gamelogic.GameInteraction.ModifierPlay;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -40,7 +40,7 @@ public final class ModifierDialog {
     }
 
     /**
-     * Every player is listed, even without a Modifier card, so the prompt does not
+     * Every person is listed, even without a Modifier card, so the prompt does not
      * reveal who holds one.
      */
     private static Player askTable(Player roller, String purpose, int target) {
@@ -55,7 +55,7 @@ public final class ModifierDialog {
 
             FlowPane players = new FlowPane(8, 8);
             players.setPrefWrapLength(500);
-            for (Player player : GameEngine.players) {
+            for (Player player : SeatInteraction.humans()) { // bots were asked before
                 players.getChildren().add(Dialogs.button(player.getName(), "option", () -> close.accept(new Player[]{player})));
             }
             VBox content = new VBox(18, score, new Label("Who wants to change it? Press your name."), players);

@@ -1,5 +1,6 @@
 package nongui.listofcards.herocard.Mage;
 
+import nongui.gamelogic.Purpose;
 import nongui.baseentity.Player;
 import nongui.baseentity.cards.HeroCard.HeroCard;
 import nongui.baseentity.properties.UnitClass;
@@ -42,7 +43,7 @@ public class Veigar extends HeroCard {
      */
     @Override
     public void useAbility(Player player) {
-        Player target = GameChoice.selectPlayer(player, GameplayUtils.playersWithHeroes(), "Choose a player who sacrifices a Hero");
+        Player target = GameChoice.selectPlayer(player, Purpose.MAKE_SACRIFICE, GameplayUtils.playersWithHeroes(), "Choose a player who sacrifices a Hero");
         if (target == null) return;
 
         GameplayUtils.sacrificeHero(target, 1, "Primordial Burst");

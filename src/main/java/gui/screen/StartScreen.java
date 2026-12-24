@@ -1,8 +1,11 @@
 package gui.screen;
 
 import gui.dialog.Dialogs;
+import nongui.bot.Bots;
 import nongui.gamelogic.GameEngine;
+import nongui.seat.SeatController;
 import javafx.geometry.Pos;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.control.TextFormatter;
@@ -16,16 +19,28 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 /** The first screen: title, player names and rules. */
 public final class StartScreen extends StackPane {
 
     private static final int MAX_NAME = 12;
 
-    /** @param onStart Receives one name per player. */
-    public StartScreen(Consumer<List<String>> onStart) {
+    /**
+     * Who sits in a seat.
+     *
+     * @param bot Makes the bot that plays, or null for a person.
+     */
+    public record Seat(String name, Supplier<SeatController> bot) { }
+
+    private static final String PERSON = "Person";
+
+    /** @param onStart Receives one seat per player. */
+    public StartScreen(Consumer<List<Seat>> onStart) {
         getStyleClass().add("start");
 
         HBox art = new HBox();
@@ -44,11 +59,12 @@ public final class StartScreen extends StackPane {
 
         Label title = new Label("Rise of Runeterra");
         title.getStyleClass().add("game-title");
-        Label intro = new Label("Two to six players share this screen. Gather Heroes, defeat objectives, and spoil everyone else's rolls.");
+        Label intro = new Label("For two to six players, people or bots. Gather Heroes, defeat objectives, and spoil everyone else's rolls.");
         intro.setWrapText(true);
         intro.setMaxWidth(440);
 
         List<TextField> fields = new ArrayList<>();
+        List<ComboBox<String>> kinds = new ArrayList<>();
         List<HBox> rows = new ArrayList<>();
         VBox names = new VBox(10);
         for (int i = 0; i < GameEngine.MAX_PLAYERS; i++) {
@@ -59,7 +75,14 @@ public final class StartScreen extends StackPane {
             fields.add(field);
             Label number = new Label("Player " + (i + 1));
             number.setMinWidth(70);
+            ComboBox<String> kind = new ComboBox<>();
+            kind.getItems().add(PERSON);
+            kind.getItems().addAll(Bots.all().keySet());
+            kind.setValue(PERSON);
+            kind.setAccessibleText("Who plays as player " + (i + 1));
+            kinds.add(kind);
             HBox row = new HBox(12, number, field);
+            if (!Bots.all().isEmpty()) row.getChildren().add(kind);
             row.setAlignment(Pos.CENTER_LEFT);
             rows.add(row);
         }
@@ -83,7 +106,7 @@ public final class StartScreen extends StackPane {
         names.getChildren().setAll(rows.subList(0, GameEngine.players.length));
 
         HBox buttons = new HBox(10,
-                Dialogs.button("Start game", "primary", () -> onStart.accept(uniqueNames(fields.subList(0, names.getChildren().size())))),
+                Dialogs.button("Start game", "primary", () -> onStart.accept(seats(fields.subList(0, names.getChildren().size()), kinds))),
                 Dialogs.button("How to play", "quiet", Dialogs::help),
                 Dialogs.button("Settings", "quiet", Dialogs::settings));
 
@@ -95,15 +118,17 @@ public final class StartScreen extends StackPane {
         getChildren().addAll(art, shade, form);
     }
 
-    /** Empty names become "Player 1" and so on. Repeated names get their number added. */
-    private static List<String> uniqueNames(List<TextField> fields) {
-        List<String> names = new ArrayList<>();
+    /** Empty names become "Player 1" or "Bot 1". Repeated names get their number added. */
+    private static List<Seat> seats(List<TextField> fields, List<ComboBox<String>> kinds) {
+        List<Seat> seats = new ArrayList<>();
+        Set<String> used = new HashSet<>();
         for (int i = 0; i < fields.size(); i++) {
+            Supplier<SeatController> bot = Bots.all().get(kinds.get(i).getValue()); // null for a person
             String name = fields.get(i).getText().strip();
-            if (name.isEmpty()) name = "Player " + (i + 1);
-            if (names.contains(name)) name += " (" + (i + 1) + ")";
-            names.add(name);
+            if (name.isEmpty()) name = (bot == null ? "Player " : "Bot ") + (i + 1);
+            if (!used.add(name)) name += " (" + (i + 1) + ")";
+            seats.add(new Seat(name, bot));
         }
-        return names;
+        return seats;
     }
 }

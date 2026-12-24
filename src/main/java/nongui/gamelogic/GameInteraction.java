@@ -21,9 +21,10 @@ public interface GameInteraction {
     /**
      * Asks a player to pick one option.
      *
+     * @param purpose Why it is asked. People read the message instead.
      * @return The index of the chosen option, or -1 if the player cancelled.
      */
-    int choose(Player chooser, String title, String message, List<String> options);
+    int choose(Player chooser, Purpose purpose, String title, String message, List<String> options);
 
     /**
      * Asks a player to pick one card. Falls back to a plain list of names.
@@ -31,8 +32,8 @@ public interface GameInteraction {
      * @param required true if the player may not decline.
      * @return The index of the chosen card, or -1 if the player cancelled.
      */
-    default int chooseCard(Player chooser, String title, String message, List<? extends BaseCard> cards, boolean required) {
-        return choose(chooser, title, message, cards.stream().map(BaseCard::getName).toList());
+    default int chooseCard(Player chooser, Purpose purpose, String title, String message, List<? extends BaseCard> cards, boolean required) {
+        return choose(chooser, purpose, title, message, cards.stream().map(BaseCard::getName).toList());
     }
 
     /**
@@ -41,12 +42,21 @@ public interface GameInteraction {
      * @param required true if the player may not decline.
      * @return The index of the chosen Hero, or -1 if the player cancelled.
      */
-    default int chooseHero(Player chooser, String title, String message, List<HeroCard> heroes, boolean required) {
-        return chooseCard(chooser, title, message, heroes, required);
+    default int chooseHero(Player chooser, Purpose purpose, String title, String message, List<HeroCard> heroes, boolean required) {
+        return chooseCard(chooser, purpose, title, message, heroes, required);
     }
 
-    /** Asks a yes or no question. */
-    boolean confirm(Player player, String title, String message);
+    /**
+     * Asks a player to pick a player. Falls back to a plain list of names.
+     *
+     * @return The index of the chosen player, or -1 if cancelled.
+     */
+    default int choosePlayer(Player chooser, Purpose purpose, String title, String message, List<Player> players) {
+        return choose(chooser, purpose, title, message, players.stream().map(Player::getName).toList());
+    }
+
+    /** Asks a yes or no question about a card. */
+    boolean confirm(Player player, Purpose purpose, String title, String message, BaseCard card);
 
     /** Asks whether a player wants to spend a Challenge card. */
     boolean confirmChallenge(Player challenger, Player challenged, BaseCard card);

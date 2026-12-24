@@ -11,6 +11,7 @@ import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Labeled;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
@@ -55,6 +56,15 @@ class GuiSmokeTest {
         Settings.setFastRolls(random.nextBoolean()); // test with and without animations
         boolean large = random.nextBoolean();
         Platform.runLater(() -> Settings.setLargeText(large));
+        // Some seats are played by bots. Seat 1 is always a person.
+        boolean alone = random.nextBoolean();
+        Platform.runLater(() -> {
+            List<Node> kinds = new ArrayList<>(scene.getRoot().lookupAll(".combo-box"));
+            for (int i = 1; i < kinds.size(); i++) {
+                if (kinds.get(i) instanceof ComboBox<?> kind && (alone || random.nextBoolean())) kind.getSelectionModel().selectLast();
+            }
+        });
+        Thread.sleep(200);
         long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(SECONDS);
         while (System.nanoTime() < end && errors.isEmpty()) {
             Platform.runLater(() -> press(scene, false));

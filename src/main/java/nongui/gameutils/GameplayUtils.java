@@ -1,5 +1,6 @@
 package nongui.gameutils;
 
+import nongui.gamelogic.Purpose;
 import nongui.baseentity.BaseCard;
 import nongui.baseentity.Objective;
 import nongui.baseentity.Player;
@@ -68,7 +69,7 @@ public final class GameplayUtils {
      */
     public static void discardCards(Player player, int count, String reason) {
         for (int i = 0; i < count && !player.handIsEmpty(); i++) {
-            int choice = GameChoice.selectCard(player, reason,
+            int choice = GameChoice.selectCard(player, Purpose.DISCARD, reason,
                     "Choose a card to discard (" + (i + 1) + " of " + count + ")", player.getCardsInHand(), true);
             BaseCard card = player.getCardInHand(Math.max(choice, 0));
             GameEngine.deck.discardCard(card);
@@ -85,7 +86,7 @@ public final class GameplayUtils {
      */
     public static void sacrificeHero(Player player, int count, String reason) {
         for (int i = 0; i < count && !player.boardIsEmpty(); i++) {
-            GameChoice.Target target = GameChoice.selectHero(player, reason, "Choose one of your Heroes to sacrifice", List.of(player), hero -> true, true);
+            GameChoice.Target target = GameChoice.selectHero(player, Purpose.SACRIFICE_HERO, reason, "Choose one of your Heroes to sacrifice", List.of(player), hero -> true, true);
             int slot = target == null ? -1 : target.slot();
             for (int j = 0; slot == -1; j++) {
                 if (player.getHeroCard(j) != null) slot = j;
@@ -139,7 +140,7 @@ public final class GameplayUtils {
             return;
         }
 
-        int choice = GameChoice.selectCard(player, title, message, options);
+        int choice = GameChoice.selectCard(player, Purpose.TAKE_FROM_DISCARD_PILE, title, message, options);
         if (choice == -1) return;
 
         GameEngine.deck.getDiscardPile().remove(options.get(choice));

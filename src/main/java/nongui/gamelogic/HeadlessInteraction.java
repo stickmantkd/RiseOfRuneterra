@@ -13,12 +13,12 @@ import java.util.List;
 public class HeadlessInteraction implements GameInteraction {
 
     @Override
-    public int choose(Player chooser, String title, String message, List<String> options) {
+    public int choose(Player chooser, Purpose purpose, String title, String message, List<String> options) {
         return options.isEmpty() ? -1 : 0;
     }
 
     @Override
-    public boolean confirm(Player player, String title, String message) { return false; }
+    public boolean confirm(Player player, Purpose purpose, String title, String message, BaseCard card) { return false; }
 
     @Override
     public boolean confirmChallenge(Player challenger, Player challenged, BaseCard card) { return false; }

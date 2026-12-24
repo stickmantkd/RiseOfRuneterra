@@ -1,5 +1,6 @@
 package nongui.listofcards.magiccard;
 
+import nongui.gamelogic.Purpose;
 import nongui.baseentity.Player;
 import nongui.baseentity.cards.Itemcard.ItemCard;
 import nongui.baseentity.cards.MagicCard.MagicCard;
@@ -29,7 +30,7 @@ public class HowlingGale extends MagicCard {
 
     @Override
     protected boolean cast(Player player) {
-        GameChoice.Target target = GameChoice.selectHero(player, "Howling Gale", "Choose a Hero whose Item returns to its owner's hand",
+        GameChoice.Target target = GameChoice.selectHero(player, Purpose.RETURN_ITEM, "Howling Gale", "Choose a Hero whose Item returns to its owner's hand",
                 GameplayUtils.playersWithHeroes(), hero -> hero.getItem() != null, false);
         if (target == null) return false;
 

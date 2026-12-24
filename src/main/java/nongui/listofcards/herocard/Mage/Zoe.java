@@ -1,5 +1,6 @@
 package nongui.listofcards.herocard.Mage;
 
+import nongui.gamelogic.Purpose;
 import nongui.baseentity.BaseCard;
 import nongui.baseentity.Player;
 import nongui.baseentity.cards.HeroCard.HeroCard;
@@ -53,7 +54,7 @@ public class Zoe extends HeroCard {
             return;
         }
 
-        boolean playNow = GameEngine.ui().confirm(player, "Spell Thief", "You drew " + magic.getName() + ". Play it now for free?");
+        boolean playNow = magic.whyUnplayable(player) == null && GameEngine.ui().confirm(player, Purpose.PLAY_FREE, "Spell Thief", "You drew " + magic.getName() + ". Play it now for free?", magic);
         if (!playNow || !magic.playCard(player)) {
             player.addCardToHand(magic);
         }

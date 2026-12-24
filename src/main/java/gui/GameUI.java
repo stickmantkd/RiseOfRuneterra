@@ -12,6 +12,8 @@ import gui.screen.VictoryScreen;
 import nongui.baseentity.Objective;
 import nongui.baseentity.Player;
 import nongui.gamelogic.GameEngine;
+import nongui.seat.SeatController;
+import nongui.seat.SeatInteraction;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.scene.Group;
@@ -22,6 +24,7 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
 import javafx.stage.Stage;
 
+import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
@@ -35,7 +38,7 @@ public class GameUI extends Application {
     private static final double WIDTH = 1366, HEIGHT = 768;
 
     private static final StackPane screen = new StackPane();
-    private static List<String> playerNames = List.of();
+    private static List<StartScreen.Seat> seats = List.of();
     private static Stage stage;
     private static StackPane root;
 
@@ -143,16 +146,21 @@ public class GameUI extends Application {
     }
 
     private static void showStart() {
-        show(new StartScreen(names -> {
-            playerNames = names;
+        Turn.stopBots();
+        show(new StartScreen(chosen -> {
+            seats = chosen;
             startGame();
         }));
     }
 
     private static void startGame() {
         GameLog.clear();
-        GameEngine.reStartGame(playerNames.size());
-        for (int i = 0; i < playerNames.size(); i++) GameEngine.players[i].setName(playerNames.get(i));
+        Turn.stopBots();
+        List<SeatController> controllers = new ArrayList<>();
+        for (StartScreen.Seat seat : seats) controllers.add(seat.bot() == null ? null : seat.bot().get());
+        GameEngine.setInteraction(new SeatInteraction(new JavaFxInteraction(), controllers, false));
+        GameEngine.reStartGame(seats.size());
+        for (int i = 0; i < seats.size(); i++) GameEngine.players[i].setName(seats.get(i).name());
         GameLog.startTurn(GameEngine.getCurrentPlayer());
         BoardView.setHandHidden(true); // nobody sees the first hand before the handover
         show(new BoardView());

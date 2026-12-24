@@ -1,5 +1,6 @@
 package nongui.baseentity.cards.Itemcard;
 
+import nongui.gamelogic.Purpose;
 import nongui.baseentity.ActionCard;
 import nongui.baseentity.Player;
 import nongui.baseentity.cards.HeroCard.HeroCard;
@@ -46,7 +47,7 @@ public abstract class ItemCard extends ActionCard {
      */
     @Override
     public boolean playCard(Player player) {
-        GameChoice.Target target = GameChoice.selectHero(player, getName(), "Choose a Hero to equip",
+        GameChoice.Target target = GameChoice.selectHero(player, Purpose.EQUIP_ITEM, getName(), "Choose a Hero to equip",
                 GameplayUtils.playersWithHeroes(), hero -> hero.getItem() == null, false);
         if (target == null) return false;
 

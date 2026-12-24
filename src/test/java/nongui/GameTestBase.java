@@ -7,6 +7,7 @@ import nongui.baseentity.cards.HeroCard.HeroCard;
 import nongui.baseentity.properties.UnitClass;
 import nongui.gamelogic.GameEngine;
 import nongui.gamelogic.HeadlessInteraction;
+import nongui.gamelogic.Purpose;
 import nongui.gameutils.DiceUtils;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -25,8 +26,8 @@ abstract class GameTestBase {
 
     class ScriptedPlayer extends HeadlessInteraction {
         @Override
-        public int choose(Player chooser, String title, String message, List<String> options) {
-            return choices.isEmpty() ? super.choose(chooser, title, message, options) : choices.poll();
+        public int choose(Player chooser, Purpose purpose, String title, String message, List<String> options) {
+            return choices.isEmpty() ? super.choose(chooser, purpose, title, message, options) : choices.poll();
         }
     }
 

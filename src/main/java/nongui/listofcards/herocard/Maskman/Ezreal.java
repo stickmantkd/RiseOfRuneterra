@@ -1,5 +1,6 @@
 package nongui.listofcards.herocard.Maskman;
 
+import nongui.gamelogic.Purpose;
 import nongui.baseentity.BaseCard;
 import nongui.baseentity.Player;
 import nongui.baseentity.cards.HeroCard.HeroCard;
@@ -53,15 +54,15 @@ public class Ezreal extends HeroCard {
 
         List<BaseCard> items = new ArrayList<>();
         for (BaseCard card : player.getCardsInHand()) {
-            if (card instanceof ItemCard && !before.contains(card)) items.add(card);
+            if (card instanceof ItemCard item && !before.contains(card) && item.whyUnplayable(player) == null) items.add(card);
         }
         if (items.isEmpty()) return;
 
-        int choice = GameChoice.selectCard(player, "Prodigal Explorer", "Play one drawn Item now? Cancel to keep it.", items);
+        int choice = GameChoice.selectCard(player, Purpose.PLAY_FREE, "Prodigal Explorer", "Play one drawn Item now? Cancel to keep it.", items);
         if (choice == -1) return;
 
-        ItemCard item = (ItemCard) items.get(choice);
-        player.removeCardFromHand(item);
-        if (!item.playCard(player)) player.addCardToHand(item);
+        ItemCard chosen = (ItemCard) items.get(choice);
+        player.removeCardFromHand(chosen);
+        if (!chosen.playCard(player)) player.addCardToHand(chosen);
     }
 }

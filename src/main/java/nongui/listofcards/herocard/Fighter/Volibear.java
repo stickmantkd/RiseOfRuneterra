@@ -1,5 +1,6 @@
 package nongui.listofcards.herocard.Fighter;
 
+import nongui.gamelogic.Purpose;
 import nongui.baseentity.Player;
 import nongui.baseentity.cards.HeroCard.HeroCard;
 import nongui.baseentity.properties.UnitClass;
@@ -41,7 +42,7 @@ public class Volibear extends HeroCard {
      */
     @Override
     public void useAbility(Player player) {
-        Player target = GameChoice.selectPlayer(player, GameplayUtils.playersWithCards(), "Choose a player who discards 2 cards");
+        Player target = GameChoice.selectPlayer(player, Purpose.MAKE_DISCARD, GameplayUtils.playersWithCards(), "Choose a player who discards 2 cards");
         if (target == null) return;
 
         GameplayUtils.discardCards(target, 2, "Thundering Smash");

@@ -1,5 +1,6 @@
 package nongui.listofcards.herocard.Support;
 
+import nongui.gamelogic.Purpose;
 import nongui.baseentity.Player;
 import nongui.baseentity.cards.HeroCard.HeroCard;
 import nongui.baseentity.properties.UnitClass;
@@ -43,7 +44,7 @@ public class Neeko extends HeroCard {
      */
     @Override
     public void useAbility(Player player) {
-        GameChoice.Target target = GameChoice.selectHero(player, "Inherent Glamour", "Choose a Hero to swap with Neeko", GameplayUtils.opponentsWithHeroes(player));
+        GameChoice.Target target = GameChoice.selectHero(player, Purpose.SWAP_HERO, "Inherent Glamour", "Choose a Hero to swap with Neeko", GameplayUtils.opponentsWithHeroes(player));
         if (target == null) return;
 
         // Neeko leaves first so the stolen Hero always has a free slot.

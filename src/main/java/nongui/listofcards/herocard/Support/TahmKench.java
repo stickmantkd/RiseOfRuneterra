@@ -1,5 +1,6 @@
 package nongui.listofcards.herocard.Support;
 
+import nongui.gamelogic.Purpose;
 import nongui.baseentity.BaseCard;
 import nongui.baseentity.Player;
 import nongui.baseentity.cards.HeroCard.HeroCard;
@@ -44,7 +45,7 @@ public class TahmKench extends HeroCard {
         List<Player> others = new ArrayList<>(List.of(GameEngine.players));
         others.remove(player);
 
-        Player target = GameChoice.selectPlayer(player, others, "Choose a player to TRADE hands with");
+        Player target = GameChoice.selectPlayer(player, Purpose.TRADE_HANDS, others, "Choose a player to trade hands with");
         if (target == null) return;
 
         ObservableList<BaseCard> myHand = player.getCardsInHand();

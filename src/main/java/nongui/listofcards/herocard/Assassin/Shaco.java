@@ -1,5 +1,6 @@
 package nongui.listofcards.herocard.Assassin;
 
+import nongui.gamelogic.Purpose;
 import nongui.baseentity.Player;
 import nongui.baseentity.cards.HeroCard.HeroCard;
 import nongui.baseentity.properties.UnitClass;
@@ -49,7 +50,7 @@ public class Shaco extends HeroCard {
             GameEngine.ui().showMessage("Hallucinate", "Your party is full, so no Hero can be stolen.");
             return;
         }
-        GameChoice.Target target = GameChoice.selectHero(player, "Hallucinate", "Choose a Hero to steal", GameplayUtils.opponentsWithHeroes(player));
+        GameChoice.Target target = GameChoice.selectHero(player, Purpose.STEAL_HERO, "Hallucinate", "Choose a Hero to steal", GameplayUtils.opponentsWithHeroes(player));
         if (target != null) GameplayUtils.stealHero(player, target.owner(), target.slot());
     }
 }

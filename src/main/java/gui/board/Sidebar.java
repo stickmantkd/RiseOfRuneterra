@@ -32,7 +32,7 @@ final class Sidebar extends VBox {
     private final Label pointsText = new Label();
     /** Kept here because the log only holds a weak link to it. */
     private InvalidationListener logListener;
-    private final Button draw, play, ability, objective, newHand, deck, discard, objectives, mute;
+    private final Button draw, play, ability, objective, newHand, endTurn, deck, discard, objectives, mute;
 
     Sidebar() {
         super(8);
@@ -50,7 +50,7 @@ final class Sidebar extends VBox {
         objective = action("Try an objective", "2 AP", Icons.OBJECTIVE, Turn::chooseObjective);
 
         newHand = action("New hand", "3 AP", Icons.NEW_HAND, Turn::newHand);
-        Button endTurn = action("End turn", "", Icons.END_TURN, Turn::end);
+        endTurn = action("End turn", "", Icons.END_TURN, Turn::end);
 
         deck = action("Deck", "", Icons.DECK, () -> Dialogs.pile("Cards left in the deck",
                 "The deck is empty. The discard pile is shuffled in on the next draw.", GameEngine.deck.getGameDeck()));
@@ -75,15 +75,18 @@ final class Sidebar extends VBox {
     /** Matches the column to the current game state. */
     void update() {
         Player player = GameEngine.getCurrentPlayer();
-        int ap = player.getActionPoint();
+        // Nobody can press the buttons during a bot's turn.
+        int ap = Turn.watching() ? 0 : player.getActionPoint();
+        int shown = player.getActionPoint();
         playerName.setText(player.getName());
         points.getChildren().clear();
         for (int i = 0; i < player.getMaxActionPoint(); i++) {
             Region point = new Region();
-            point.getStyleClass().add(i < ap ? "point" : "point-spent");
+            point.getStyleClass().add(i < shown ? "point" : "point-spent");
             points.getChildren().add(point);
         }
-        pointsText.setText(ap + " AP left");
+        pointsText.setText(shown + " AP left");
+        endTurn.setDisable(Turn.watching());
 
         draw.setDisable(ap < 1);
         play.setDisable(ap < 1 || player.handIsEmpty());

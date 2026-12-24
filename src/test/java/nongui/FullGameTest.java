@@ -6,6 +6,7 @@ import nongui.baseentity.cards.HeroCard.HeroCard;
 import nongui.baseentity.cards.ModifierCard.ModifierCard;
 import nongui.gamelogic.GameEngine;
 import nongui.gamelogic.HeadlessInteraction;
+import nongui.gamelogic.Purpose;
 import nongui.gameutils.DiceUtils;
 import org.junit.jupiter.api.Test;
 
@@ -84,12 +85,12 @@ class FullGameTest {
         RandomChoices(Random random) { this.random = random; }
 
         @Override
-        public int choose(Player chooser, String title, String message, List<String> options) {
+        public int choose(Player chooser, Purpose purpose, String title, String message, List<String> options) {
             return random.nextInt(options.size() + 1) - 1; // -1 means cancel
         }
 
         @Override
-        public boolean confirm(Player player, String title, String message) { return random.nextBoolean(); }
+        public boolean confirm(Player player, Purpose purpose, String title, String message, BaseCard card) { return random.nextBoolean(); }
 
         @Override
         public boolean confirmChallenge(Player challenger, Player challenged, BaseCard card) { return random.nextBoolean(); }

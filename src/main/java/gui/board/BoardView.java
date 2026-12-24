@@ -10,6 +10,7 @@ import nongui.baseentity.Player;
 import nongui.baseentity.cards.HeroCard.HeroCard;
 import nongui.baseentity.properties.UnitClass;
 import nongui.gamelogic.GameEngine;
+import nongui.seat.SeatInteraction;
 import javafx.application.Platform;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
@@ -25,7 +26,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * The game table. The active player always sits at the bottom with a large hand,
+ * The game table. The active person always sits at the bottom with a large hand,
  * and the other players sit along the top in turn order.
  */
 public final class BoardView extends HBox {
@@ -84,20 +85,39 @@ public final class BoardView extends HBox {
         sidebar.toggleMute();
     }
 
+    /**
+     * The player at the bottom of the table: the active person, or the last one while a bot plays.
+     */
+    static Player viewer() {
+        Player current = GameEngine.getCurrentPlayer();
+        List<Player> humans = SeatInteraction.humans();
+        if (humans.isEmpty() || humans.contains(current)) return current;
+        // The person whose turn came most recently.
+        int seat = GameEngine.getCurrentPlayerIndex();
+        for (int i = 1; i <= GameEngine.players.length; i++) {
+            Player player = GameEngine.players[Math.floorMod(seat - i, GameEngine.players.length)];
+            if (humans.contains(player)) return player;
+        }
+        return current;
+    }
+
     /** Draws the whole table from the current game state. */
     public void rebuild() {
-        Player current = GameEngine.getCurrentPlayer();
+        Player current = viewer();
         boolean sameTurn = current == lastPlayer && !handHidden && !lastHidden;
         motion.remember(sameTurn);
         sidebar.update();
         sidebar.setDisable(Targeting.isActive());
+        int bottom = List.of(GameEngine.players).indexOf(current);
 
         boolean compact = GameEngine.players.length > 4;
         HBox opponents = new HBox(compact ? 5 : 14);
         opponents.setAlignment(Pos.CENTER);
         for (int i = 1; i < GameEngine.players.length; i++) {
-            Player player = GameEngine.players[(GameEngine.getCurrentPlayerIndex() + i) % GameEngine.players.length];
-            opponents.getChildren().add(compact ? compactOpponent(player) : opponent(player));
+            Player player = GameEngine.players[(bottom + i) % GameEngine.players.length];
+            Region panel = compact ? compactOpponent(player) : opponent(player);
+            if (player == GameEngine.getCurrentPlayer()) panel.getStyleClass().add("active");
+            opponents.getChildren().add(panel);
         }
         table.getChildren().setAll(opponents, objectives(current), party(current), hand(current));
         motion.play(sameTurn, sidebar.deckButton(), sidebar.discardButton());
@@ -179,7 +199,7 @@ public final class BoardView extends HBox {
             }
             int slot = i;
             CardView view = tableCard(CardView.of(objective, OBJECTIVE), () -> Turn.openObjective(slot));
-            if (!Targeting.isActive() && objective.canTry(current) && current.getActionPoint() >= 2) view.getStyleClass().add("ready");
+            if (!Targeting.isActive() && !Turn.watching() && objective.canTry(current) && current.getActionPoint() >= 2) view.getStyleClass().add("ready");
             row.getChildren().add(view);
         }
         return row;

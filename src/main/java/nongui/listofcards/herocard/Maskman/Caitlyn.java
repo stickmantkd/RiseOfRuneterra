@@ -1,5 +1,6 @@
 package nongui.listofcards.herocard.Maskman;
 
+import nongui.gamelogic.Purpose;
 import nongui.baseentity.Player;
 import nongui.baseentity.cards.HeroCard.HeroCard;
 import nongui.baseentity.properties.UnitClass;
@@ -43,7 +44,7 @@ public class Caitlyn extends HeroCard {
      */
     @Override
     public void useAbility(Player player) {
-        GameChoice.Target target = GameChoice.selectHero(player, "Ace in the Hole", "Choose a Hero to destroy", GameplayUtils.playersWithHeroes());
+        GameChoice.Target target = GameChoice.selectHero(player, Purpose.DESTROY_HERO, "Ace in the Hole", "Choose a Hero to destroy", GameplayUtils.playersWithHeroes());
         if (target != null) GameplayUtils.destroyHero(target.owner(), target.slot());
 
         // The draw happens even when no Hero was destroyed.

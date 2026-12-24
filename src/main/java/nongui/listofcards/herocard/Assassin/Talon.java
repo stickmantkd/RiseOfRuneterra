@@ -1,5 +1,6 @@
 package nongui.listofcards.herocard.Assassin;
 
+import nongui.gamelogic.Purpose;
 import nongui.baseentity.BaseCard;
 import nongui.baseentity.Player;
 import nongui.baseentity.cards.HeroCard.HeroCard;
@@ -46,7 +47,7 @@ public class Talon extends HeroCard {
      */
     @Override
     public void useAbility(Player player) {
-        Player target = GameChoice.selectPlayer(player, GameplayUtils.opponentsWithCards(player), "Choose a player to pull cards from");
+        Player target = GameChoice.selectPlayer(player, Purpose.TAKE_CARDS_FROM, GameplayUtils.opponentsWithCards(player), "Choose a player to pull cards from");
         if (target == null) return;
 
         Random random = new Random();
@@ -57,7 +58,7 @@ public class Talon extends HeroCard {
 
         // The discard is only required when two cards were pulled.
         if (pulled.size() == 2) {
-            int choice = GameChoice.selectCard(player, "Cutthroat", "Choose one of the cards to discard", pulled);
+            int choice = GameChoice.selectCard(player, Purpose.DISCARD, "Cutthroat", "Choose one of the cards to discard", pulled);
             GameEngine.deck.discardCard(pulled.remove(Math.max(choice, 0)));
         }
         GameEngine.ui().showStatus(player.getName() + " pulled cards from " + target.getName() + "'s hand.");

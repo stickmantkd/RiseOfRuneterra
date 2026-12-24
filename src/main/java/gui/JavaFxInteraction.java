@@ -1,5 +1,6 @@
 package gui;
 
+import nongui.gamelogic.Purpose;
 import gui.SoundManager.Sound;
 import gui.board.BoardView;
 import gui.board.GameLog;
@@ -13,6 +14,7 @@ import nongui.baseentity.Player;
 import nongui.baseentity.cards.HeroCard.HeroCard;
 import nongui.gamelogic.GameEngine;
 import nongui.gamelogic.GameEvent;
+import nongui.seat.SeatInteraction;
 import nongui.gamelogic.GameInteraction;
 
 import java.util.Arrays;
@@ -31,23 +33,23 @@ public class JavaFxInteraction implements GameInteraction {
     private BaseCard challengedCard;
 
     @Override
-    public int choose(Player chooser, String title, String message, List<String> options) {
+    public int choose(Player chooser, Purpose purpose, String title, String message, List<String> options) {
         return Dialogs.chooseText(chooser, title, message, options);
     }
 
     @Override
-    public int chooseCard(Player chooser, String title, String message, List<? extends BaseCard> cards, boolean required) {
-        boolean secret = chooser != GameEngine.getCurrentPlayer() && chooser.getCardsInHand().containsAll(cards);
+    public int chooseCard(Player chooser, Purpose purpose, String title, String message, List<? extends BaseCard> cards, boolean required) {
+        boolean secret = chooser != GameEngine.getCurrentPlayer() && SeatInteraction.humans().size() > 1 && chooser.getCardsInHand().containsAll(cards);
         return Dialogs.chooseCard(chooser, title, message, cards, secret, required);
     }
 
     @Override
-    public int chooseHero(Player chooser, String title, String message, List<HeroCard> heroes, boolean required) {
+    public int chooseHero(Player chooser, Purpose purpose, String title, String message, List<HeroCard> heroes, boolean required) {
         return Targeting.ask(chooser, title, message, heroes, required);
     }
 
     @Override
-    public boolean confirm(Player player, String title, String message) {
+    public boolean confirm(Player player, Purpose purpose, String title, String message, BaseCard card) {
         return Dialogs.confirm(player, title, message);
     }
 

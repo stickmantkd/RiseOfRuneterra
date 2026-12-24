@@ -1,5 +1,6 @@
 package nongui.listofcards.magiccard;
 
+import nongui.gamelogic.Purpose;
 import nongui.baseentity.Player;
 import nongui.baseentity.cards.MagicCard.MagicCard;
 import nongui.gamelogic.GameChoice;
@@ -27,7 +28,7 @@ public class Charm extends MagicCard {
     @Override
     protected boolean cast(Player player) {
         // Pick the target before paying, so cancelling costs nothing.
-        GameChoice.Target target = GameChoice.selectHero(player, "Charm", "Choose a Hero to steal", GameplayUtils.opponentsWithHeroes(player));
+        GameChoice.Target target = GameChoice.selectHero(player, Purpose.STEAL_HERO, "Charm", "Choose a Hero to steal", GameplayUtils.opponentsWithHeroes(player));
         if (target == null) return false;
 
         GameplayUtils.discardCards(player, 2, "Charm");

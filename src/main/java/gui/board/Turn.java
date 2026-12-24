@@ -1,7 +1,10 @@
 package gui.board;
 
+import nongui.gamelogic.Purpose;
 import gui.GameUI;
+import gui.Settings;
 import gui.dialog.Dialogs;
+import gui.dialog.Overlay;
 import nongui.baseentity.ActionCard;
 import nongui.baseentity.BaseCard;
 import nongui.baseentity.Objective;
@@ -9,6 +12,11 @@ import nongui.baseentity.Player;
 import nongui.baseentity.cards.HeroCard.HeroCard;
 import nongui.gamelogic.GameChoice;
 import nongui.gamelogic.GameEngine;
+import nongui.seat.BotRunner;
+import nongui.seat.SeatInteraction;
+import javafx.animation.PauseTransition;
+import javafx.application.Platform;
+import javafx.util.Duration;
 
 import java.util.List;
 
@@ -16,6 +24,9 @@ import java.util.List;
 public final class Turn {
 
     private static boolean busy;
+
+    /** Gives people time to follow what a bot does. */
+    private static final PauseTransition botPause = new PauseTransition();
 
     private Turn() {}
 
@@ -25,7 +36,7 @@ public final class Turn {
     // --- Actions from the menu ---
 
     public static void draw() {
-        run(() -> GameEngine.drawCard(current()));
+        if (!watching()) run(() -> GameEngine.drawCard(current()));
     }
 
     public static void choosePlay() {
@@ -37,7 +48,7 @@ public final class Turn {
 
     public static void chooseAbility() {
         run(() -> {
-            GameChoice.Target target = GameChoice.selectHero(current(), "Use an ability", "Choose one of your Heroes",
+            GameChoice.Target target = GameChoice.selectHero(current(), Purpose.ACT, "Use an ability", "Choose one of your Heroes",
                     List.of(current()), HeroCard::canUseAbility, false);
             if (target != null) GameEngine.useHeroAbility(current(), target.slot());
         });
@@ -61,7 +72,7 @@ public final class Turn {
     }
 
     public static void end() {
-        run(() -> {
+        if (!watching()) run(() -> {
             int left = current().getActionPoint();
             if (Dialogs.confirmAction("End your turn?", "You lose " + (left == 1 ? "1 action point" : left + " action points") + ". Points are not saved for later.", "End turn")) {
                 GameEngine.endTurn(current());
@@ -72,6 +83,10 @@ public final class Turn {
     // --- Actions from clicking a card ---
 
     static void openHandCard(BaseCard card) {
+        if (watching()) {
+            Dialogs.card(card, null, null);
+            return;
+        }
         boolean playable = card instanceof ActionCard;
         String blocked = card instanceof ActionCard action ? action.whyUnplayable(current()) : null;
         run(() -> {
@@ -81,7 +96,11 @@ public final class Turn {
     }
 
     static void openOwnHero(int slot) {
-        HeroCard hero = current().getHeroCard(slot);
+        HeroCard hero = BoardView.viewer().getHeroCard(slot);
+        if (watching()) {
+            Dialogs.card(hero, null, null);
+            return;
+        }
         String blocked = hero.canUseAbility() ? null : "This ability is sealed or was already used this turn.";
         run(() -> {
             if (Dialogs.card(hero, "Use ability for 1 AP", blocked)) GameEngine.useHeroAbility(current(), slot);
@@ -90,6 +109,10 @@ public final class Turn {
 
     static void openObjective(int slot) {
         Objective objective = GameEngine.objectives[slot];
+        if (watching()) {
+            Dialogs.objective(objective, null, null);
+            return;
+        }
         String blocked = !objective.canTry(current()) ? "Your party does not meet the requirement yet."
                 : current().getActionPoint() < 2 ? "You need 2 action points." : null;
         run(() -> {
@@ -112,7 +135,7 @@ public final class Turn {
                 GameEngine.nextTurn(); // ends the game
                 GameUI.showVictory(player);
             } else if (player.getActionPoint() == 0) {
-                BoardView.setHandHidden(true);
+                if (SeatInteraction.humans().size() > 1) BoardView.setHandHidden(true);
                 GameEngine.nextTurn();
                 handOver();
             }
@@ -120,14 +143,53 @@ public final class Turn {
             // Redraw before the next click, so a card that has left the hand cannot be clicked again.
             BoardView.redrawNow();
             busy = false;
+            planBotStep();
         }
     }
 
-    /** Hides the new player's hand until they say they are ready. */
+    /** Lets a bot act after a short pause, if it is a bot's turn. */
+    private static void planBotStep() {
+        if (!GameEngine.isGameActive() || SeatInteraction.isHuman(current())) {
+            botPause.stop();
+            return;
+        }
+        botPause.setDuration(Duration.millis(Settings.fastRolls() ? 120 : 900));
+        // Panels cannot open while an animation is being handled, so the step runs right after it.
+        botPause.setOnFinished(e -> Platform.runLater(Turn::botStep));
+        botPause.playFromStart();
+    }
+
+    private static void botStep() {
+        if (!GameEngine.isGameActive() || SeatInteraction.isHuman(current())) return;
+        if (busy || Overlay.isOpen()) planBotStep(); // someone is reading a card or the menu
+        else run(BotRunner::step);
+    }
+
+    /** Stops a bot that is about to act, because the game was left. */
+    public static void stopBots() {
+        botPause.stop();
+    }
+
+    /**
+     * Starts the current player's turn. A person first says they are ready, so nobody
+     * else sees their hand. Bots simply start.
+     */
     public static void handOver() {
-        BoardView.setHandHidden(true);
-        Dialogs.nextTurn(current(), GameLog.recapFor(current()));
-        BoardView.setHandHidden(false);
+        boolean human = SeatInteraction.isHuman(current());
+        boolean shared = SeatInteraction.humans().size() > 1;
+        if (human) {
+            BoardView.setHandHidden(shared);
+            GameLog.Recap recap = GameLog.recapFor(current());
+            // Alone against bots, there is nobody to hide the hand from.
+            if (shared || !recap.isEmpty()) Dialogs.nextTurn(current(), recap, shared);
+        }
+        BoardView.setHandHidden(!human && shared);
+        planBotStep();
+    }
+
+    /** Whether the people at the table are waiting for a bot. */
+    static boolean watching() {
+        return !SeatInteraction.isHuman(current());
     }
 
     private static Player current() {

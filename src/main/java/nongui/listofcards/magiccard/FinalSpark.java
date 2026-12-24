@@ -1,5 +1,6 @@
 package nongui.listofcards.magiccard;
 
+import nongui.gamelogic.Purpose;
 import nongui.baseentity.Player;
 import nongui.baseentity.cards.MagicCard.MagicCard;
 import nongui.gamelogic.GameChoice;
@@ -27,7 +28,7 @@ public class FinalSpark extends MagicCard {
     @Override
     protected boolean cast(Player player) {
         // Pick the target before paying, so cancelling costs nothing.
-        GameChoice.Target target = GameChoice.selectHero(player, "Final Spark", "Choose a Hero to destroy", GameplayUtils.playersWithHeroes());
+        GameChoice.Target target = GameChoice.selectHero(player, Purpose.DESTROY_HERO, "Final Spark", "Choose a Hero to destroy", GameplayUtils.playersWithHeroes());
         if (target == null) return false;
 
         GameplayUtils.discardCards(player, 1, "Final Spark");
