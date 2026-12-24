@@ -1,12 +1,13 @@
 # Rise of Runeterra
 
-A card game for two to six players on one computer, built with Java and JavaFX. The rules follow the board game *Here to Slay*, with a League of Legends theme.
+A card game for two to six players, people or bots, on one computer, built with Java and JavaFX. The rules follow the board game *Here to Slay*, with a League of Legends theme.
 
 ## Contents
 
 - [How to play](#how-to-play)
 - [Run it](#run-it)
 - [How the code is organized](#how-the-code-is-organized)
+- [Write a bot](BOTS.md)
 - [Tests](#tests)
 - [Sound](#sound)
 - [Team](#team)
@@ -55,18 +56,21 @@ On Windows, use `gradlew.bat` instead of `./gradlew`.
 | Package | Contents |
 |---|---|
 | `nongui` | Game rules: turn engine, cards, dice, challenges and objectives |
+| `nongui.seat` | What each player may see, and who answers their decisions |
+| `nongui.bot` | The bots |
 | `gui` | JavaFX screens, board, dialogs, settings and sound |
 
 The rules never open a window. When they need a decision or have something to show, they call the [`GameInteraction`](src/main/java/nongui/gamelogic/GameInteraction.java) interface:
 
 - `JavaFxInteraction` asks the players on the game board.
 - `HeadlessInteraction` answers automatically, so tests can play without a screen.
+- `SeatInteraction` sends each decision to the right player: people are asked on the screen, and bots through their `SeatController`.
 
 The rules still use JavaFX's observable lists, so the board can follow changes to hands and decks.
 
 ## Tests
 
-The rule tests cover turns, challenges, objectives and card effects. One of them plays 200 full games with random choices and checks after every action that no card has been lost or copied. A separate test presses random buttons and cards in the real window.
+The rule tests cover turns, challenges, objectives, card effects, and what a bot is allowed to see. One of them plays 200 full games with random choices and checks after every action that no card has been lost or copied. A separate test presses random buttons and cards in the real window.
 
 ## Sound
 
@@ -90,6 +94,12 @@ The game was originally developed as a group project for a university course and
 Newest first. **1.0.0** is the version submitted for the course. The full developer change log is in [HISTORY.md](HISTORY.md).
 
 Versions follow [Semantic Versioning](https://semver.org): the first number changes when the game is rebuilt, the second when something is added, and the third for fixes.
+
+### 2.13.0
+- **Bots can play**: choose a person or a bot for every player on the start screen. For now there is one simple example bot.
+- Playing alone against bots, you keep your side of the table and don't have to pass the screen.
+- You can write your own bot. See [BOTS.md](BOTS.md).
+- Fixed free plays from Murk Wolf, Zoe and Ezreal being offered for cards that couldn't be played.
 
 ### 2.12.1
 - Corrected the rulebook's advice on when to draw a new hand.

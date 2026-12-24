@@ -103,3 +103,10 @@ Built by [@stickmantkd](https://github.com/stickmantkd) using Claude Code.
 
 ### 2.12.1 · `4b4ca7e`
 - Rulebook wording: a new hand costs 3 action points, not always a whole turn.
+
+### 2.13.0 · `351a651`
+- New package `nongui.seat`. `GameView` is a copy of what one player may know, `Action` and `Choice` describe decisions, `SeatController` answers them, and `SeatInteraction` sends each one to the right seat.
+- Every question from the rules has a `Purpose`, so a bot can tell stealing a Hero from destroying one.
+- `BotRunner` plays bot turns on screen, and whole games without a screen.
+- `BoardView.viewer()` keeps the board on a person's side during bot turns.
+- Free plays are only offered when `whyUnplayable()` allows them.

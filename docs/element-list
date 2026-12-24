@@ -10,6 +10,7 @@ nongui.baseentity.cards.Itemcard
 nongui.baseentity.cards.MagicCard
 nongui.baseentity.cards.ModifierCard
 nongui.baseentity.properties
+nongui.bot
 nongui.gamelogic
 nongui.gameutils
 nongui.listofcards.herocard.Assassin
@@ -25,3 +26,4 @@ nongui.listofcards.magiccard
 nongui.listofcards.modifiercard
 nongui.listofleader
 nongui.listofobjective
+nongui.seat
